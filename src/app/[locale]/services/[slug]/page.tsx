@@ -11,6 +11,7 @@ import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 import ServicePostNavigation from '@/components/services/ServicePostNavigation';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 /** Ensure ACF repeater is always an array (WP can return object with numeric keys). */
 function toRepeaterArray<T>(value: T[] | Record<string, T> | null | undefined): T[] {
@@ -27,10 +28,8 @@ function toRepeaterArray<T>(value: T[] | Record<string, T> | null | undefined): 
 
 export async function generateStaticParams() {
     const services = await getAllServiceItems(routing.defaultLocale).catch(() => []);
-    if (services.length === 0) return [{ locale: routing.defaultLocale, slug: '__no-services__' }];
-    return routing.locales.flatMap((locale) =>
-        services.map((service) => ({ locale, slug: service.slug }))
-    );
+    if (services.length === 0) return [{ slug: '__no-services__' }];
+    return services.map((service) => ({ slug: service.slug }));
 }
 
 interface ServicePageProps {
@@ -83,7 +82,13 @@ export default async function ServicePage({ params }: ServicePageProps) {
         return (
             <div className="min-h-screen bg-white dark:bg-background">
                 <div className="max-w-4xl mx-auto px-6 py-20 text-center">
-                    <h1 className="text-4xl font-bold text-zinc-900 dark:text-white mb-6">Services</h1>
+                    <RevealHeading
+                        as="h1"
+                        text="Services"
+                        className="text-4xl font-bold text-zinc-900 dark:text-white mb-6"
+                        animateOnScroll={false}
+                        delay={0.05}
+                    />
                     <p className="text-xl text-zinc-600 dark:text-zinc-400">
                         Services coming soon. Please check back later.
                     </p>
@@ -110,6 +115,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
     const iconImageAlt = servicesGallery && typeof servicesGallery === 'object' && 'alt' in servicesGallery
         ? (servicesGallery as ACFImage).alt
         : featuredImage?.alt_text;
+    const isSvgIcon = Boolean(iconImageUrl && /\.svg($|\?)/i.test(iconImageUrl));
     const acf = service.acf;
     // Support both naming conventions: process_section_title, features_section_title / features_items, use_cases_title / use_cases_items
     const processSectionTitle = acf?.process_section_title?.trim() ?? '';
@@ -141,7 +147,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
     return (
         <div className="min-h-screen bg-white dark:bg-background" suppressHydrationWarning>
             <BreadcrumbJsonLd items={breadcrumbs} />
-            <article className="max-w-4xl mx-auto px-6 pt-36 pb-20">
+            <article className="max-w-4xl mx-auto px-6 pt-24 md:pt-28 pb-20">
                 <div className="mb-8 flex flex-col gap-3">
                     <Link
                         href="/services"
@@ -156,14 +162,24 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 </div>
                 {/* Featured / service icon image */}
                 {iconImageUrl ? (
-                    <div className="featured-image-write-in relative w-full max-w-2xl mx-auto min-h-[200px] aspect-2/1 mb-12 rounded-2xl flex items-center justify-center">
-                        <Image
-                            src={iconImageUrl}
-                            alt={iconImageAlt || service.title.rendered}
-                            fill
-                            className="object-contain service-icon-blue"
-                            priority
-                        />
+                    <div className="featured-image-write-in relative w-full max-w-xl mx-auto min-h-[120px] sm:min-h-[160px] aspect-3/1 mb-8 rounded-2xl flex items-center justify-center">
+                        {isSvgIcon ? (
+                            <img
+                                src={iconImageUrl}
+                                alt={iconImageAlt || service.title.rendered}
+                                className="max-h-28 sm:max-h-36 w-auto object-contain service-icon-blue"
+                                loading="eager"
+                            />
+                        ) : (
+                            <Image
+                                src={iconImageUrl}
+                                alt={iconImageAlt || service.title.rendered}
+                                fill
+                                sizes="(max-width: 640px) 100vw, 576px"
+                                className="object-contain service-icon-blue"
+                                priority
+                            />
+                        )}
                     </div>
                 ) : null}
 
@@ -171,9 +187,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {useSalesLayout && (acf?.hero_headline ?? acf?.hero_subheadline) ? (
                     <header className="mb-12">
                         {acf?.hero_headline && (
-                            <h1 className="text-5xl md:text-6xl font-black text-zinc-900 dark:text-white mb-4 leading-tight">
-                                {acf.hero_headline.replace(/<[^>]*>/g, '')}
-                            </h1>
+                            <RevealHeading
+                                as="h1"
+                                text={acf.hero_headline.replace(/<[^>]*>/g, '')}
+                                className="text-5xl md:text-6xl font-black text-zinc-900 dark:text-white mb-4 leading-tight"
+                            />
                         )}
                         {acf?.hero_subheadline && (
                             <p className="text-xl text-zinc-600 dark:text-zinc-400 whitespace-pre-line">
@@ -184,9 +202,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 ) : (
                     serviceTitle && (
                         <header className="mb-12">
-                            <h1 className="text-5xl md:text-6xl font-black text-zinc-900 dark:text-white mb-4 leading-tight">
-                                {serviceTitle}
-                            </h1>
+                            <RevealHeading
+                                as="h1"
+                                text={serviceTitle}
+                                className="text-5xl md:text-6xl font-black text-zinc-900 dark:text-white mb-4 leading-tight"
+                            />
                         </header>
                     )
                 )}
@@ -219,7 +239,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {useSalesLayout && (acf?.problem_headline || acf?.problem_body) && (
                     <section className="mb-12">
                         {acf?.problem_headline && (
-                            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-4">{acf.problem_headline.replace(/<[^>]*>/g, '')}</h2>
+                            <RevealHeading
+                                as="h2"
+                                text={acf.problem_headline.replace(/<[^>]*>/g, '')}
+                                className="text-2xl font-bold text-zinc-900 dark:text-white mb-4"
+                            />
                         )}
                         {acf?.problem_body && (
                             <div className={proseClass} dangerouslySetInnerHTML={{ __html: acf.problem_body }} />
@@ -231,7 +255,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {useSalesLayout && (acf?.solution_headline || acf?.solution_body) && (
                     <section className="mb-12">
                         {acf?.solution_headline && (
-                            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-4">{acf.solution_headline.replace(/<[^>]*>/g, '')}</h2>
+                            <RevealHeading
+                                as="h2"
+                                text={acf.solution_headline.replace(/<[^>]*>/g, '')}
+                                className="text-2xl font-bold text-zinc-900 dark:text-white mb-4"
+                            />
                         )}
                         {acf?.solution_body && (
                             <div className={proseClass} dangerouslySetInnerHTML={{ __html: acf.solution_body }} />
@@ -243,7 +271,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {useSalesLayout && (processSectionTitle || processItems.length > 0) && (
                     <section className="mb-12">
                         {processSectionTitle && (
-                            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-6">{processSectionTitle.replace(/<[^>]*>/g, '')}</h2>
+                            <RevealHeading
+                                as="h2"
+                                text={processSectionTitle.replace(/<[^>]*>/g, '')}
+                                className="text-2xl font-bold text-zinc-900 dark:text-white mb-6"
+                            />
                         )}
                         {processItems.length > 0 && (
                             <ol className="space-y-4 text-zinc-700 dark:text-zinc-300 list-none pl-0">
@@ -269,7 +301,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {useSalesLayout && (featuresSectionTitle || featuresItems.length > 0) && (
                     <section className="mb-12">
                         {featuresSectionTitle && (
-                            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-6">{featuresSectionTitle.replace(/<[^>]*>/g, '')}</h2>
+                            <RevealHeading
+                                as="h2"
+                                text={featuresSectionTitle.replace(/<[^>]*>/g, '')}
+                                className="text-2xl font-bold text-zinc-900 dark:text-white mb-6"
+                            />
                         )}
                         {featuresItems.length > 0 && (
                             <ul className="space-y-2 text-zinc-700 dark:text-zinc-300">
@@ -301,7 +337,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {useSalesLayout && (useCasesSectionTitle || useCasesItems.length > 0) && (
                     <section className="mb-12">
                         {useCasesSectionTitle && (
-                            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-6">{useCasesSectionTitle.replace(/<[^>]*>/g, '')}</h2>
+                            <RevealHeading
+                                as="h2"
+                                text={useCasesSectionTitle.replace(/<[^>]*>/g, '')}
+                                className="text-2xl font-bold text-zinc-900 dark:text-white mb-6"
+                            />
                         )}
                         {useCasesItems.length > 0 && (
                             <ul className="space-y-2 text-zinc-700 dark:text-zinc-300">
@@ -330,7 +370,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {/* Deliverables (sales layout) */}
                 {useSalesLayout && acf?.deliverables && acf.deliverables.length > 0 && (
                     <section className="mb-12">
-                        <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-6">Deliverables</h2>
+                        <RevealHeading
+                            as="h2"
+                            text="Deliverables"
+                            className="text-2xl font-bold text-zinc-900 dark:text-white mb-6"
+                        />
                         <ul className="space-y-2 text-zinc-700 dark:text-zinc-300">
                             {acf.deliverables.map((item, index) => (
                                 item.item_text ? (
@@ -362,7 +406,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 {/* Legacy Features List */}
                 {!useSalesLayout && acf?.service_features && acf.service_features.length > 0 && (
                     <div className="mt-12 pt-12 border-t border-zinc-200 dark:border-zinc-800">
-                        <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-6">What&apos;s Included</h2>
+                        <RevealHeading
+                            as="h2"
+                            text="What's Included"
+                            className="text-2xl font-bold text-zinc-900 dark:text-white mb-6"
+                        />
                         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {acf.service_features.map((feature, index) => (
                                 <li key={index} className="flex items-start gap-3">

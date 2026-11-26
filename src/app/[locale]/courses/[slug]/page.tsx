@@ -10,6 +10,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
 import CourseFAQ from '@/components/courses/CourseFAQ';
 import DisplayCarousel from '@/components/courses/DisplayCarousel';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 function getImageUrl(img: ACFImage | number | false | undefined): string | null {
   if (!img) return null;
@@ -145,9 +146,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
               />
             </div>
           )}
-          <h1 className="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white mb-6 leading-tight">
-            {displayTitle.replace(/<[^>]*>/g, '')}
-          </h1>
+          <RevealHeading
+            as="h1"
+            text={displayTitle.replace(/<[^>]*>/g, '')}
+            className="mb-6 text-4xl md:text-6xl font-black text-zinc-900 dark:text-white leading-tight"
+          />
           {acf.hero_subheadline && (
             <p className="text-xl text-zinc-600 dark:text-zinc-400 mb-8 max-w-2xl">
               {acf.hero_subheadline}
@@ -168,7 +171,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
         {/* Problem */}
         {(acf.problem_headline || acf.problem_body) && (
           <section className="mb-16">
-            {acf.problem_headline && <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-6">{acf.problem_headline}</h2>}
+            {acf.problem_headline && (
+              <RevealHeading
+                as="h2"
+                text={acf.problem_headline}
+                className="mb-6 text-3xl font-bold text-zinc-900 dark:text-white"
+              />
+            )}
             {acf.problem_body && (
               <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: acf.problem_body }} />
             )}
@@ -178,7 +187,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
         {/* Solution */}
         {(acf.solution_headline || acf.solution_body) && (
           <section className="mb-16">
-            {acf.solution_headline && <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-6">{acf.solution_headline}</h2>}
+            {acf.solution_headline && (
+              <RevealHeading
+                as="h2"
+                text={acf.solution_headline}
+                className="mb-6 text-3xl font-bold text-zinc-900 dark:text-white"
+              />
+            )}
             {acf.solution_body && (
               <div className="prose prose-lg dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: acf.solution_body }} />
             )}
@@ -188,7 +203,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
         {/* Transformation */}
         {(acf.transformation_headline || (acf.transformation_items && acf.transformation_items.length > 0)) && (
           <section className="mb-16">
-            {acf.transformation_headline && <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-8">{acf.transformation_headline}</h2>}
+            {acf.transformation_headline && (
+              <RevealHeading
+                as="h2"
+                text={acf.transformation_headline}
+                className="mb-8 text-3xl font-bold text-zinc-900 dark:text-white"
+              />
+            )}
             {acf.transformation_items && acf.transformation_items.length > 0 && (
               <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {acf.transformation_items.map((t, i) => (
@@ -205,7 +226,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
         {/* Curriculum */}
         {acf.curriculum_modules && acf.curriculum_modules.length > 0 && (
           <section className="mb-16">
-            <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-8">Curriculum</h2>
+            <RevealHeading
+              as="h2"
+              text="Curriculum"
+              className="mb-8 text-3xl font-bold text-zinc-900 dark:text-white"
+            />
             <ol className="space-y-4">
               {acf.curriculum_modules.map((m, i) => (
                 <li key={i} className="flex gap-4">
@@ -227,7 +252,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
 
         {/* Offer */}
         <section id="offer" className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-8 md:p-12">
-          {acf.offer_headline && <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-6">{acf.offer_headline}</h2>}
+          {acf.offer_headline && (
+            <RevealHeading
+              as="h2"
+              text={acf.offer_headline}
+              className="mb-6 text-3xl font-bold text-zinc-900 dark:text-white"
+            />
+          )}
           {(acf.price_amount != null || acf.offer_includes?.length) && (
             <div className="mb-8">
               {acf.price_amount != null && (

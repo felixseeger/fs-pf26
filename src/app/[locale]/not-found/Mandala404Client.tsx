@@ -1,7 +1,7 @@
 'use client';
 
-import { Link } from '@/i18n/navigation';
 import MandalaBackground from '@/components/ui/MandalaBackground';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export interface Mandala404ClientProps {
   title?: string;
@@ -37,19 +37,21 @@ export default function Mandala404Client({
         className="relative z-10 flex flex-col justify-center items-center text-center px-6 max-w-xl"
         style={{ color: primaryColor }}
       >
-        <h1
+        <RevealHeading
+          as="h1"
+          text={title}
           className="text-6xl md:text-8xl font-black tracking-tight mb-4"
           style={{ color: primaryColor, textShadow: '0 0 20px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.8)' }}
-        >
-          {title}
-        </h1>
+          animateOnScroll={false}
+          delay={0.1}
+        />
         <p
           className="text-lg md:text-xl font-light tracking-wide leading-relaxed opacity-90 mb-10"
           style={{ color: primaryColor, textShadow: '0 0 20px rgba(0,0,0,0.9)' }}
         >
           {message}
         </p>
-        <Link
+        <a
           href={buttonLink}
           className="inline-block px-10 py-4 text-sm tracking-[0.25em] uppercase border transition-all duration-500 hover:bg-white/10"
           style={{
@@ -58,12 +60,12 @@ export default function Mandala404Client({
           }}
         >
           {buttonText}
-        </Link>
+        </a>
         <nav className="mt-10 flex flex-wrap justify-center gap-4 text-sm" aria-label="Helpful links">
-          <Link href="/" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Home</Link>
-          <Link href="/portfolio" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Portfolio</Link>
-          <Link href="/services" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Services</Link>
-          <Link href="/contact" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Contact</Link>
+          <a href="/" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Home</a>
+          <a href="/portfolio" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Portfolio</a>
+          <a href="/services" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Services</a>
+          <a href="/contact" className="opacity-90 hover:opacity-100 underline underline-offset-2" style={{ color: primaryColor }}>Contact</a>
         </nav>
       </div>
     </div>

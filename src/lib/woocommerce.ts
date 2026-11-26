@@ -2,6 +2,7 @@ import { WCProduct, WCProductCategory, WCProductVariation } from '@/types/woocom
 import { WORDPRESS_API_URL } from '@/lib/wordpress/api';
 
 const WC_API_BASE = `${WORDPRESS_API_URL}/wp-json/wc/v3`;
+const WC_FETCH_TIMEOUT_MS = 15_000;
 
 export interface WooOrderLineItemInput {
   product_id: number;
@@ -31,14 +32,31 @@ export interface WooOrderResponse {
   payment_url?: string;
 }
 
-function getAuthParams(): URLSearchParams {
-  const params = new URLSearchParams();
+function getCredentials(): { key: string; secret: string } | null {
   // Support both the documented short names and the existing .env.local names.
   const key = process.env.WC_CONSUMER_KEY ?? process.env.WOOCOMMERCE_CONSUMER_KEY;
   const secret = process.env.WC_CONSUMER_SECRET ?? process.env.WOOCOMMERCE_CONSUMER_SECRET;
-  if (key) params.set('consumer_key', key);
-  if (secret) params.set('consumer_secret', secret);
-  return params;
+  if (!key || !secret) return null;
+  return { key, secret };
+}
+
+function buildBasicAuthHeader(creds: { key: string; secret: string }): string {
+  return `Basic ${Buffer.from(`${creds.key}:${creds.secret}`).toString('base64')}`;
+}
+
+function buildUrlWithParams(
+  path: string,
+  params: Record<string, string | number | boolean> = {},
+  credsInQuery?: { key: string; secret: string }
+): string {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => query.set(k, String(v)));
+  if (credsInQuery) {
+    query.set('consumer_key', credsInQuery.key);
+    query.set('consumer_secret', credsInQuery.secret);
+  }
+  const qs = query.toString();
+  return `${WC_API_BASE}${path}${qs ? `?${qs}` : ''}`;
 }
 
 async function fetchWooCommerce<T>(
@@ -46,21 +64,34 @@ async function fetchWooCommerce<T>(
   params: Record<string, string | number | boolean> = {},
   revalidate = 60
 ): Promise<T> {
-  const auth = getAuthParams();
-  Object.entries(params).forEach(([k, v]) => auth.set(k, String(v)));
+  const creds = getCredentials();
+  if (!creds) {
+    console.error(
+      `WooCommerce credentials are missing for ${path}. Set WC_CONSUMER_KEY/WC_CONSUMER_SECRET or WOOCOMMERCE_CONSUMER_KEY/WOOCOMMERCE_CONSUMER_SECRET.`
+    );
+    return [] as unknown as T;
+  }
 
-  const url = `${WC_API_BASE}${path}?${auth.toString()}`;
-  const hasCredentials = auth.has('consumer_key') && auth.has('consumer_secret');
+  const isHttps = WC_API_BASE.startsWith('https://');
 
   try {
-    if (!hasCredentials) {
-      console.error(
-        `WooCommerce credentials are missing for ${path}. Set WC_CONSUMER_KEY/WC_CONSUMER_SECRET or WOOCOMMERCE_CONSUMER_KEY/WOOCOMMERCE_CONSUMER_SECRET.`
-      );
-      return [] as unknown as T;
+    // Prefer HTTP Basic Auth on HTTPS; fall back to query params if upstream rejects/strips Authorization header
+    let res = await fetch(
+      buildUrlWithParams(path, params, isHttps ? undefined : creds),
+      {
+        headers: isHttps ? { Authorization: buildBasicAuthHeader(creds) } : undefined,
+        next: { revalidate },
+        signal: AbortSignal.timeout(WC_FETCH_TIMEOUT_MS),
+      }
+    );
+
+    if (res.status === 401 && isHttps) {
+      res = await fetch(buildUrlWithParams(path, params, creds), {
+        next: { revalidate },
+        signal: AbortSignal.timeout(WC_FETCH_TIMEOUT_MS),
+      });
     }
 
-    const res = await fetch(url, { next: { revalidate } });
     if (!res.ok) {
       console.error(`WooCommerce API error ${res.status} for ${path}`);
       return [] as unknown as T;
@@ -73,24 +104,38 @@ async function fetchWooCommerce<T>(
 }
 
 async function postWooCommerce<T>(path: string, body: unknown): Promise<T> {
-  const auth = getAuthParams();
-  const url = `${WC_API_BASE}${path}?${auth.toString()}`;
-  const hasCredentials = auth.has('consumer_key') && auth.has('consumer_secret');
-
-  if (!hasCredentials) {
+  const creds = getCredentials();
+  if (!creds) {
     throw new Error(
       `WooCommerce credentials are missing for ${path}. Set WC_CONSUMER_KEY/WC_CONSUMER_SECRET or WOOCOMMERCE_CONSUMER_KEY/WOOCOMMERCE_CONSUMER_SECRET.`
     );
   }
 
-  const res = await fetch(url, {
+  const isHttps = WC_API_BASE.startsWith('https://');
+  const serialized = JSON.stringify(body);
+
+  let res = await fetch(buildUrlWithParams(path, {}, isHttps ? undefined : creds), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(isHttps ? { Authorization: buildBasicAuthHeader(creds) } : {}),
     },
-    body: JSON.stringify(body),
+    body: serialized,
     cache: 'no-store',
+    signal: AbortSignal.timeout(WC_FETCH_TIMEOUT_MS),
   });
+
+  if (res.status === 401 && isHttps) {
+    res = await fetch(buildUrlWithParams(path, {}, creds), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: serialized,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(WC_FETCH_TIMEOUT_MS),
+    });
+  }
 
   if (!res.ok) {
     const message = await res.text().catch(() => '');
@@ -115,7 +160,7 @@ export async function getProducts(
 ): Promise<WCProduct[]> {
   const params: Record<string, string | number | boolean> = {
     status: 'publish',
-    per_page: perPage,
+    per_page: Math.min(Math.max(1, perPage), 100),
     _embed: true,
   };
   if (categorySlug) params.category = categorySlug;

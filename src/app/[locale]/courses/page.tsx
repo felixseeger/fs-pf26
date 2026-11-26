@@ -6,6 +6,7 @@ import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import CourseCard from '@/components/course/CourseCard';
 import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
   title: 'Courses',
@@ -25,9 +26,11 @@ export default async function CoursesPage() {
           <Breadcrumb items={getBreadcrumbItems('/courses')} />
         </div>
         <header className="max-w-3xl mb-16">
-          <h1 className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight">
-            Courses
-          </h1>
+          <RevealHeading
+            as="h1"
+            text="Courses"
+            className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
+          />
           <p className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed">
             Structured learning to level up. From foundations to advanced workflows—one course at a time.
           </p>

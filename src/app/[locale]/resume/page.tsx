@@ -6,6 +6,8 @@ import { getCanonicalUrl } from '@/lib/site-config';
 import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { Download } from 'lucide-react';
+import RevealHeading from '@/components/ui/RevealHeading';
+import { stripHtml } from '@/lib/utils/content';
 
 export async function generateMetadata(): Promise<Metadata> {
     const page = await getPageBySlug('resume');
@@ -20,9 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 // Section heading component
 function SectionHeading({ children }: { children: React.ReactNode }) {
     return (
-        <h2 className="text-sm font-semibold tracking-wide text-zinc-900 dark:text-white mb-4 pb-2 border-b border-zinc-300 dark:border-zinc-700">
-            {children}
-        </h2>
+        <RevealHeading
+            as="h2"
+            text={typeof children === 'string' ? children : ''}
+            className="text-sm font-semibold tracking-wide text-zinc-900 dark:text-white mb-4 pb-2 border-b border-zinc-300 dark:border-zinc-700"
+            start="top 92%"
+            end="bottom 70%"
+            stagger={0.015}
+            duration={0.55}
+        />
     );
 }
 
@@ -158,9 +166,12 @@ export default async function ResumePage() {
                 </div>
                 {/* Header */}
                 <header className="mb-12">
-                    <h1
+                    <RevealHeading
+                        as="h1"
+                        text={stripHtml(page.title.rendered)}
                         className="text-4xl md:text-5xl font-unbounded font-black text-zinc-900 dark:text-white mb-6 pb-4 border-b-2 border-zinc-900 dark:border-white"
-                        dangerouslySetInnerHTML={{ __html: page.title.rendered }}
+                        animateOnScroll={false}
+                        delay={0.05}
                     />
                     <Link
                         href="/resume.pdf"

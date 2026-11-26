@@ -25,12 +25,17 @@
 .DS_Store
 *.pem
 package-lock.json
+yarn.lock
 
-# debug
+# debug & temporary artifacts
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+build*.log
+tmp_*
+/tmp_screenshots/
+/temporary screenshots/
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -48,9 +53,3 @@ next-env.d.ts
 
 # Windows reserved names
 nul
-
-.vercel
-.env*.local
-
-.vercel
-.env*.local

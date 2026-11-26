@@ -1,27 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { capturePayPalOrder } from '@/lib/paypal';
+import {
+  capturePayPalOrder,
+  isValidPayPalOrderId,
+  verifyCheckoutPayload,
+} from '@/lib/paypal';
 import { sendEnrollmentEmail } from '@/lib/email';
+import { getSiteUrl } from '@/lib/site-config';
 
 /**
- * GET /api/checkout/capture?token=ORDER_ID&PayerID=PAYER_ID&courseSlug=...&email=...&courseName=...
+ * GET /api/checkout/capture?token=ORDER_ID&PayerID=PAYER_ID&courseSlug=...&email=...&courseName=...&sig=...
  *
  * PayPal redirects here after the buyer approves the payment.
- * We capture the order, send a confirmation email, then redirect to the success page.
+ * We verify the HMAC signature, capture the order, await the confirmation email, then redirect.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const token = searchParams.get('token');       // PayPal order ID
+  const token = searchParams.get('token') ?? '';
   const courseSlug = searchParams.get('courseSlug') ?? '';
   const email = searchParams.get('email') ?? '';
-  const courseName = decodeURIComponent(searchParams.get('courseName') ?? 'Dein Kurs');
+  const courseName = searchParams.get('courseName') ?? 'Dein Kurs';
   const amount = searchParams.get('amount') ?? '';
   const currency = searchParams.get('currency') ?? 'EUR';
-  const origin = request.nextUrl.origin;
+  const sig = searchParams.get('sig');
 
-  if (!token) {
-    return NextResponse.redirect(
-      `${origin}/courses/signup?course=${encodeURIComponent(courseSlug)}&canceled=true`
-    );
+  const origin =
+    process.env.NODE_ENV === 'production' ? getSiteUrl() : request.nextUrl.origin;
+  const cancelRedirect = `${origin}/de/courses/signup?course=${encodeURIComponent(courseSlug)}&canceled=true`;
+
+  if (!token || !isValidPayPalOrderId(token)) {
+    return NextResponse.redirect(cancelRedirect);
+  }
+
+  if (
+    !verifyCheckoutPayload(
+      { courseSlug, email, courseName, amount, currency },
+      sig
+    )
+  ) {
+    console.error('[capture] Invalid or missing checkout signature.');
+    return NextResponse.redirect(cancelRedirect);
   }
 
   try {
@@ -29,16 +46,27 @@ export async function GET(request: NextRequest) {
 
     if (captured.status !== 'COMPLETED') {
       console.error('[capture] PayPal order not completed:', captured);
-      return NextResponse.redirect(
-        `${origin}/courses/signup?course=${encodeURIComponent(courseSlug)}&canceled=true`
-      );
+      return NextResponse.redirect(cancelRedirect);
     }
 
-    // Send enrollment confirmation email (fire-and-forget — don't block redirect)
+    if (
+      (captured.capturedAmount && amount && captured.capturedAmount !== amount) ||
+      (captured.capturedCurrency && currency && captured.capturedCurrency.toUpperCase() !== currency.toUpperCase())
+    ) {
+      console.error('[capture] Captured amount/currency mismatch:', {
+        expected: { amount, currency },
+        actual: { amount: captured.capturedAmount, currency: captured.capturedCurrency },
+      });
+      return NextResponse.redirect(cancelRedirect);
+    }
+
     if (email) {
-      sendEnrollmentEmail({ to: email, courseName, orderId: captured.id }).catch((err) =>
-        console.error('[capture] Email send error:', err)
-      );
+      try {
+        await sendEnrollmentEmail({ to: email, courseName, orderId: captured.id });
+      } catch (err) {
+        // Log but don't fail the redirect — payment is already captured
+        console.error('[capture] Email send error:', err);
+      }
     }
 
     const successParams = new URLSearchParams({
@@ -49,12 +77,10 @@ export async function GET(request: NextRequest) {
     if (currency) successParams.set('currency', currency);
 
     return NextResponse.redirect(
-      `${origin}/courses/signup/success?${successParams.toString()}`
+      `${origin}/de/courses/signup/success?${successParams.toString()}`
     );
   } catch (err) {
     console.error('[capture] PayPal capture error:', err);
-    return NextResponse.redirect(
-      `${origin}/courses/signup?course=${encodeURIComponent(courseSlug)}&canceled=true`
-    );
+    return NextResponse.redirect(cancelRedirect);
   }
 }

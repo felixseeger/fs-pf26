@@ -28,7 +28,9 @@ export function setCookie(name: string, value: string, days: number): void {
   const date = new Date();
   date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
   const expires = `expires=${date.toUTCString()}`;
-  document.cookie = `${name}=${value};${expires};path=/;SameSite=Lax;Secure`;
+  const secureFlag =
+    typeof window !== 'undefined' && window.location.protocol === 'https:' ? ';Secure' : '';
+  document.cookie = `${name}=${value};${expires};path=/;SameSite=Lax${secureFlag}`;
 }
 
 export function getCookie(name: string): string | null {
@@ -48,7 +50,19 @@ export function getCookie(name: string): string | null {
 
 export function deleteCookie(name: string): void {
   if (typeof document === 'undefined') return;
-  document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
+  const expired = 'expires=Thu, 01 Jan 1970 00:00:00 UTC';
+  document.cookie = `${name}=;${expired};path=/;`;
+
+  // Also clear cookies scoped to the current hostname and apex domain (e.g. .felixseeger.de)
+  if (typeof window !== 'undefined' && window.location.hostname) {
+    const host = window.location.hostname;
+    document.cookie = `${name}=;${expired};path=/;domain=${host};`;
+    const parts = host.split('.');
+    if (parts.length >= 2) {
+      const apex = `.${parts.slice(-2).join('.')}`;
+      document.cookie = `${name}=;${expired};path=/;domain=${apex};`;
+    }
+  }
 }
 
 export function getConsentSettings(): ConsentSettings | null {

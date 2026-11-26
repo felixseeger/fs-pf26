@@ -12,6 +12,23 @@ import nodemailer from 'nodemailer';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://felixseeger.de').replace(/\s+/g, '');
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeHeaderValue(value: string, maxLen = 200): string {
+  return value
+    .replace(/[\r\n\0<>"]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
 function createTransporter() {
   const user = process.env.EMAIL_USER;
   const pass = process.env.EMAIL_PASS;
@@ -33,8 +50,8 @@ function createTransporter() {
 // ---------------------------------------------------------------------------
 
 function courseEnrollmentHtml(opts: { courseName: string; orderId: string }): string {
-  const { courseName, orderId } = opts;
-  const shortRef = orderId.slice(-8).toUpperCase();
+  const safeCourseName = escapeHtml(opts.courseName);
+  const shortRef = escapeHtml(opts.orderId.slice(-8).toUpperCase());
   const coursesUrl = `${SITE_URL}/courses`;
 
   return `<!DOCTYPE html>
@@ -64,7 +81,7 @@ function courseEnrollmentHtml(opts: { courseName: string; orderId: string }): st
               <h1 style="margin:0 0 24px;font-size:26px;font-weight:700;color:#18181b;line-height:1.2;">Du bist dabei! 🎉</h1>
 
               <p style="margin:0 0 24px;font-size:15px;color:#3f3f46;line-height:1.6;">
-                Vielen Dank für deine Anmeldung zu <strong style="color:#18181b;">${courseName}</strong>.<br/>
+                Vielen Dank für deine Anmeldung zu <strong style="color:#18181b;">${safeCourseName}</strong>.<br/>
                 Deine Zahlung wurde erfolgreich verarbeitet.
               </p>
 
@@ -126,7 +143,13 @@ function contactNotificationHtml(opts: {
   message: string;
   heardFrom: string;
 }): string {
-  const { fullName, email, subject, service, message, heardFrom } = opts;
+  const safeName = escapeHtml(opts.fullName);
+  const safeEmail = escapeHtml(opts.email);
+  const safeSubject = escapeHtml(opts.subject);
+  const safeService = escapeHtml(opts.service);
+  const safeMessage = escapeHtml(opts.message);
+  const safeHeardFrom = escapeHtml(opts.heardFrom);
+
   const row = (label: string, value: string) =>
     value
       ? `<tr>
@@ -147,15 +170,15 @@ function contactNotificationHtml(opts: {
         </td></tr>
         <tr><td style="padding:32px 40px;">
           <table width="100%" cellpadding="0" cellspacing="0">
-            ${row('Name', fullName)}
-            ${row('E-Mail', `<a href="mailto:${email}" style="color:#18181b;">${email}</a>`)}
-            ${row('Betreff', subject)}
-            ${row('Service', service)}
-            ${row('Gefunden über', heardFrom)}
+            ${row('Name', safeName)}
+            ${row('E-Mail', `<a href="mailto:${encodeURIComponent(opts.email)}" style="color:#18181b;">${safeEmail}</a>`)}
+            ${row('Betreff', safeSubject)}
+            ${row('Service', safeService)}
+            ${row('Gefunden über', safeHeardFrom)}
           </table>
           <hr style="border:none;border-top:1px solid #f4f4f5;margin:20px 0;"/>
           <p style="margin:0 0 8px;font-size:13px;color:#71717a;font-weight:600;">NACHRICHT</p>
-          <p style="margin:0;font-size:15px;color:#18181b;line-height:1.7;white-space:pre-wrap;">${message}</p>
+          <p style="margin:0;font-size:15px;color:#18181b;line-height:1.7;white-space:pre-wrap;">${safeMessage}</p>
         </td></tr>
         <tr><td style="padding:16px 40px 28px;border-top:1px solid #f4f4f5;">
           <p style="margin:0;font-size:12px;color:#a1a1aa;text-align:center;">
@@ -170,8 +193,7 @@ function contactNotificationHtml(opts: {
 }
 
 function contactConfirmationHtml(opts: { fullName: string }): string {
-  const { fullName } = opts;
-  const firstName = fullName.split(' ')[0];
+  const firstName = escapeHtml(opts.fullName.trim().split(/\s+/)[0] || '');
 
   return `<!DOCTYPE html>
 <html lang="de">
@@ -222,20 +244,23 @@ export interface ContactEmailData {
 export async function sendContactEmails(data: ContactEmailData): Promise<void> {
   const transporter = createTransporter();
   const owner = process.env.EMAIL_USER!;
+  const safeHeaderName = sanitizeHeaderValue(data.fullName, 100);
+  const safeHeaderEmail = sanitizeHeaderValue(data.email, 254);
+  const safeHeaderSubject = sanitizeHeaderValue(data.subject || data.fullName, 160);
 
   await Promise.all([
     // Notification to site owner
     transporter.sendMail({
       from: `"Felix Seeger Website" <${owner}>`,
       to: owner,
-      replyTo: `"${data.fullName}" <${data.email}>`,
-      subject: `[Kontakt] ${data.subject || data.fullName}`,
+      replyTo: { name: safeHeaderName, address: safeHeaderEmail },
+      subject: `[Kontakt] ${safeHeaderSubject}`,
       html: contactNotificationHtml(data),
     }),
     // Auto-reply to sender
     transporter.sendMail({
       from: `"Felix Seeger" <${owner}>`,
-      to: `"${data.fullName}" <${data.email}>`,
+      to: { name: safeHeaderName, address: safeHeaderEmail },
       subject: 'Deine Nachricht ist angekommen ✓',
       html: contactConfirmationHtml({ fullName: data.fullName }),
     }),
@@ -250,17 +275,14 @@ export interface EnrollmentEmailData {
 
 export async function sendEnrollmentEmail(data: EnrollmentEmailData): Promise<void> {
   const { to, courseName, orderId } = data;
+  const safeTo = sanitizeHeaderValue(to, 254);
+  const safeSubjectCourse = sanitizeHeaderValue(courseName, 160);
 
-  try {
-    const transporter = createTransporter();
-    await transporter.sendMail({
-      from: `"Felix Seeger" <${process.env.EMAIL_USER}>`,
-      to,
-      subject: `Deine Anmeldung: ${courseName}`,
-      html: courseEnrollmentHtml({ courseName, orderId }),
-    });
-  } catch (err) {
-    // Log but don't throw — payment is already captured, don't fail the redirect
-    console.error('[email] Failed to send enrollment email:', err);
-  }
+  const transporter = createTransporter();
+  await transporter.sendMail({
+    from: `"Felix Seeger" <${process.env.EMAIL_USER}>`,
+    to: safeTo,
+    subject: `Deine Anmeldung: ${safeSubjectCourse}`,
+    html: courseEnrollmentHtml({ courseName, orderId }),
+  });
 }

@@ -4,6 +4,7 @@ import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { CourseSignupForm } from '@/components/course/CourseSignupForm';
 import { OrderSummary } from '@/components/course/OrderSummary';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 interface SignupPageProps {
   searchParams: Promise<{ course?: string; canceled?: string }>;
@@ -36,7 +37,7 @@ export default async function CourseSignupPage({ searchParams }: SignupPageProps
             <Breadcrumb items={getBreadcrumbItems('/courses/signup')} />
           </div>
           <div className="text-center">
-          <h1 className="text-3xl font-bold text-foreground mb-4">No Course Selected</h1>
+          <RevealHeading as="h1" text="No Course Selected" className="mb-4 text-3xl font-bold text-foreground" />
           <p className="text-muted-foreground">
             Please choose a course from our{' '}
             <a href="/courses" className="text-primary underline">
@@ -60,7 +61,7 @@ export default async function CourseSignupPage({ searchParams }: SignupPageProps
             <Breadcrumb items={getBreadcrumbItems('/courses/signup')} />
           </div>
           <div className="text-center">
-          <h1 className="text-3xl font-bold text-foreground mb-4">Course Not Found</h1>
+          <RevealHeading as="h1" text="Course Not Found" className="mb-4 text-3xl font-bold text-foreground" />
           <p className="text-muted-foreground">
             We couldn&apos;t find that course. Browse our{' '}
             <a href="/courses" className="text-primary underline">
@@ -91,9 +92,11 @@ export default async function CourseSignupPage({ searchParams }: SignupPageProps
             Payment was canceled. You can try again whenever you&apos;re ready.
           </div>
         )}
-        <h1 className="text-4xl md:text-5xl font-bold text-center text-foreground mb-12">
-          Secure Your Spot in &quot;{courseName}&quot;
-        </h1>
+        <RevealHeading
+          as="h1"
+          text={`Secure Your Spot in "${courseName}"`}
+          className="mb-12 text-center text-4xl md:text-5xl font-bold text-foreground"
+        />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           <div>
             <CourseSignupForm courseSlug={slug} />

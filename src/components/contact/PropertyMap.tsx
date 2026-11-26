@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Map, { Marker, Popup, NavigationControl, FullscreenControl, ScaleControl, GeolocateControl, useMap } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { MapPin, Building2, LayoutGrid, Bath, Car, ExternalLink, PanelLeftClose, PanelRightOpen } from 'lucide-react';
+import { MapPin, Building2, ExternalLink, PanelLeftClose, PanelRightOpen } from 'lucide-react';
 import type { Property } from '@/types/property';
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim();
@@ -294,11 +294,6 @@ export default function PropertyMap({ properties, isDarkMode = false, onSelectPr
                 <p className="text-xs text-zinc-500 mt-0.5 font-medium">
                   {popupProperty.property.address}
                 </p>
-                <div className="flex items-center gap-3 mt-2 text-[11px] text-gray-500 dark:text-zinc-400">
-                  <span className="flex items-center gap-1"><LayoutGrid size={12} /> {popupProperty.property.rooms ?? '—'} R</span>
-                  <span className="flex items-center gap-1"><Bath size={12} /> {popupProperty.property.bathrooms ?? '—'} B</span>
-                  <span className="flex items-center gap-1"><Car size={12} /> {popupProperty.property.garage ?? '—'} G</span>
-                </div>
                 {onSelectProperty && (
                   <button
                     type="button"
@@ -321,7 +316,7 @@ export default function PropertyMap({ properties, isDarkMode = false, onSelectPr
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse" style={{ boxShadow: '0 0 8px #d4e542' }} />
-              <span className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Live Portfolio</span>
+              <span className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Live</span>
             </div>
             <button
               type="button"
@@ -331,11 +326,7 @@ export default function PropertyMap({ properties, isDarkMode = false, onSelectPr
               <PanelLeftClose size={18} />
             </button>
           </div>
-          <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-0.5">Property Location</h4>
-          <p className="text-[10px] text-gray-500 dark:text-zinc-400 mb-3 uppercase tracking-tighter">
-            Tracking {placed.length} Assets
-          </p>
-          
+
           <div className="pt-3 border-t border-gray-200 dark:border-zinc-700 max-h-[240px] overflow-y-auto space-y-1">
             {placed.map(({ property, lng, lat }) => (
               <button
@@ -359,10 +350,17 @@ export default function PropertyMap({ properties, isDarkMode = false, onSelectPr
           className="absolute top-4 left-4 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-2 border-primary/40 px-3 py-2 rounded-xl z-10 shadow-xl shadow-black/10 flex items-center gap-2 hover:bg-white/20 dark:hover:bg-black/20 transition-colors"
         >
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse" style={{ boxShadow: '0 0 8px #d4e542' }} />
-          <span className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Live Portfolio</span>
+          <span className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Live</span>
           <PanelRightOpen size={18} className="text-gray-500 dark:text-zinc-400" />
         </button>
       )}
+
+      <style jsx global>{`
+        .property-map-popup .mapboxgl-popup-content {
+          background: transparent !important;
+          box-shadow: none !important;
+        }
+      `}</style>
     </div>
   );
 }

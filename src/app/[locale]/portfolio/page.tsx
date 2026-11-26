@@ -4,6 +4,7 @@ import { getCanonicalUrl } from '@/lib/site-config';
 import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import PortfolioGridFightForSpace from '@/components/portfolio/PortfolioGridFightForSpace';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
     title: 'Portfolio',
@@ -26,9 +27,13 @@ export default async function PortfolioPage({
                     <Breadcrumb items={getBreadcrumbItems('/portfolio')} />
                 </div>
                 <header className="max-w-3xl mb-16">
-                    <h1 className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight">
-                        Selected <span className="text-blue-600 dark:text-blue-500">Works.</span>
-                    </h1>
+                    <RevealHeading
+                        as="h1"
+                        text="Selected Works."
+                        accent="last"
+                        accentClassName="text-blue-600 dark:text-blue-500"
+                        className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
+                    />
                     <p className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed">
                         Exploring the intersection of design, technology, and user experience.
                         A curation of projects ranging from brand identities to complex web applications.

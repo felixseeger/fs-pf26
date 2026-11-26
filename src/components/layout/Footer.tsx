@@ -79,12 +79,6 @@ export default async function Footer({ locale }: { locale?: string }) {
     const quickLinksMenuSlug = acf?.footer_quick_links_menu?.trim() || 'quick-links';
     const legalMenuSlugFromAcf = acf?.footer_legal_menu?.trim();
 
-    const [quickLinksMenu, secondaryMenu, legalPages] = await Promise.all([
-      getMenuItems(quickLinksMenuSlug, lang),
-      getMenuItems('secondary-navigation', lang),
-      getLegalPages(undefined, lang),
-    ]);
-
     const legalSlugCandidates = Array.from(new Set([
       legalMenuSlugFromAcf,
       `footer_legal-${lang}`,
@@ -93,11 +87,13 @@ export default async function Footer({ locale }: { locale?: string }) {
       'footer-legal',
     ].filter(Boolean) as string[]));
 
-    let legalMenu: WPMenuItem[] = [];
-    for (const candidate of legalSlugCandidates) {
-      legalMenu = await getMenuItems(candidate, lang);
-      if (legalMenu.length > 0) break;
-    }
+    const [quickLinksMenu, secondaryMenu, ...legalMenuCandidates] = await Promise.all([
+      getMenuItems(quickLinksMenuSlug, lang),
+      getMenuItems('secondary-navigation', lang),
+      ...legalSlugCandidates.map((candidate) => getMenuItems(candidate, lang)),
+    ]);
+
+    const legalMenu: WPMenuItem[] = legalMenuCandidates.find((items) => items.length > 0) ?? [];
 
     quickLinksItems = Array.isArray(quickLinksMenu) && quickLinksMenu.length > 0
       ? quickLinksMenu
@@ -108,6 +104,8 @@ export default async function Footer({ locale }: { locale?: string }) {
         return { title: item.title, href, external };
       });
     } else {
+      // Only fall back to scanning individual legal pages when no legal menu is configured
+      const legalPages = await getLegalPages(undefined, lang);
       legalLinks = legalPages.map((p) => ({ title: p.title, href: p.link }));
     }
 

@@ -17,7 +17,7 @@ export default function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] })
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(list).replace(/</g, '\\u003c') }}
     />
   );
 }

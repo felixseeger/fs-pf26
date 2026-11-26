@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createWooOrder } from '@/lib/woocommerce';
 import { WORDPRESS_API_URL } from '@/lib/wordpress/api';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 type AccountMode = 'login' | 'register' | 'guest';
 type PaymentMethod = 'paypal' | 'invoice';
+
+const ALLOWED_ACCOUNT_MODES = new Set<AccountMode>(['login', 'register', 'guest']);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_LINE_ITEMS = 50;
+const MAX_ITEM_QTY = 99;
 
 interface CheckoutCartItem {
   id: string;
@@ -23,12 +29,6 @@ interface CheckoutRequestBody {
   items: CheckoutCartItem[];
 }
 
-/**
- * Maps frontend payment method tokens to the WooCommerce payment gateway IDs
- * registered by installed plugins.
- *   ppcp-gateway  →  WooCommerce PayPal Payments (official plugin, enabled)
- *   invoice       →  Germanized "Pay by Invoice" gateway
- */
 function getPaymentMethodId(method: PaymentMethod): string {
   switch (method) {
     case 'paypal':
@@ -52,7 +52,7 @@ function getPaymentMethodTitle(method: PaymentMethod): string {
 }
 
 function splitFullName(fullName: string): { firstName: string; lastName: string } {
-  const trimmed = fullName.trim();
+  const trimmed = fullName.trim().slice(0, 120);
   if (!trimmed) return { firstName: '', lastName: '' };
 
   const parts = trimmed.split(/\s+/);
@@ -62,6 +62,15 @@ function splitFullName(fullName: string): { firstName: string; lastName: string 
 }
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request.headers);
+  const { allowed, retryAfterSec } = checkRateLimit(`shop-checkout:${ip}`, 10, 10 * 60 * 1000);
+  if (!allowed) {
+    return NextResponse.json(
+      { error: 'Too many checkout requests. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(retryAfterSec) } }
+    );
+  }
+
   let body: CheckoutRequestBody;
 
   try {
@@ -71,16 +80,32 @@ export async function POST(request: NextRequest) {
   }
 
   const { accountMode, paymentMethod, customer, items } = body;
+  const email = typeof customer?.email === 'string' ? customer.email.trim() : '';
 
-  if (!customer?.email || !Array.isArray(items) || items.length === 0) {
+  if (!email || !EMAIL_RE.test(email) || email.length > 254 || !Array.isArray(items) || items.length === 0) {
     return NextResponse.json(
-      { error: 'Customer email and at least one cart item are required.' },
+      { error: 'A valid customer email and at least one cart item are required.' },
+      { status: 400 }
+    );
+  }
+
+  if (items.length > MAX_LINE_ITEMS) {
+    return NextResponse.json(
+      { error: `Maximum of ${MAX_LINE_ITEMS} line items per order.` },
       { status: 400 }
     );
   }
 
   const lineItems = items
-    .filter((item) => item.productId > 0 && item.quantity > 0)
+    .filter(
+      (item) =>
+        Number.isInteger(item.productId) &&
+        item.productId > 0 &&
+        Number.isInteger(item.quantity) &&
+        item.quantity > 0 &&
+        item.quantity <= MAX_ITEM_QTY &&
+        (item.variationId == null || (Number.isInteger(item.variationId) && item.variationId > 0))
+    )
     .map((item) => ({
       product_id: item.productId,
       quantity: item.quantity,
@@ -94,10 +119,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const safeAccountMode: AccountMode = ALLOWED_ACCOUNT_MODES.has(accountMode) ? accountMode : 'guest';
   const { firstName, lastName } = splitFullName(customer.fullName || '');
   const paymentId = getPaymentMethodId(paymentMethod);
   const preferredPayment = getPaymentMethodTitle(paymentMethod);
-  const customerNote = `Frontend checkout handoff. Account mode: ${accountMode}. Preferred payment method: ${preferredPayment}.`;
+  const customerNote = `Frontend checkout handoff. Account mode: ${safeAccountMode}. Preferred payment method: ${preferredPayment}.`;
+  const phone = typeof customer.phone === 'string' ? customer.phone.trim().slice(0, 40) : '';
 
   try {
     const order = await createWooOrder({
@@ -109,8 +136,8 @@ export async function POST(request: NextRequest) {
       billing: {
         first_name: firstName,
         last_name: lastName,
-        email: customer.email,
-        phone: customer.phone || '',
+        email,
+        phone,
       },
       line_items: lineItems,
     });
@@ -118,7 +145,7 @@ export async function POST(request: NextRequest) {
     const backendBaseUrl = WORDPRESS_API_URL.replace(/\/+$/, '');
     const redirectUrl =
       order.payment_url ||
-      `${backendBaseUrl}/checkout/order-pay/${order.id}/?pay_for_order=true&key=${order.order_key}`;
+      `${backendBaseUrl}/checkout/order-pay/${order.id}/?pay_for_order=true&key=${encodeURIComponent(order.order_key)}`;
 
     return NextResponse.json({ redirectUrl, orderId: order.id });
   } catch (error) {

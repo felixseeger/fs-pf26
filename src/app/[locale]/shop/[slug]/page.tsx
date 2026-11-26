@@ -7,6 +7,7 @@ import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ProductImageCarousel from '@/components/shop/ProductImageCarousel';
 import ProductVariantSelector from '@/components/shop/ProductVariantSelector';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const revalidate = 60;
 
@@ -98,12 +99,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
               )}
 
               {/* Product name */}
-              <h1
-                className="font-unbounded font-black text-zinc-900 dark:text-white leading-[1.05] mb-8"
+              <RevealHeading
+                as="h1"
+                text={product.name}
+                className="mb-8 font-unbounded font-black text-zinc-900 dark:text-white leading-[1.05]"
                 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}
-              >
-                {product.name}
-              </h1>
+              />
 
               {/* Description */}
               {cleanDesc && (

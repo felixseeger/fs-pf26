@@ -4,8 +4,13 @@ import { motion } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, Code2, Palette, Smartphone, TrendingUp, Rocket, Headphones, type LucideIcon } from 'lucide-react';
-import DestructServicesCard from '@/components/services/DestructServicesCard';
+import dynamic from 'next/dynamic';
 import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
+
+const DestructServicesCard = dynamic(
+  () => import('@/components/services/DestructServicesCard'),
+  { ssr: false }
+);
 
 /** Service item: supports WP (iconUrl from services_gallery) or legacy (Lucide icon) */
 export interface Service {

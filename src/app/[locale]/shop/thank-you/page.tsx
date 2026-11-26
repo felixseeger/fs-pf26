@@ -4,6 +4,7 @@ import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { getCanonicalUrl } from '@/lib/site-config';
 import ShopConversionTracker from '@/components/analytics/ShopConversionTracker';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
   title: 'Thank You | Shop',
@@ -34,9 +35,11 @@ export default function ShopThankYouPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
               Order confirmed
             </p>
-            <h1 className="mt-4 text-4xl md:text-5xl font-unbounded font-black text-zinc-900 dark:text-white">
-              Vielen Dank fur deine Bestellung.
-            </h1>
+            <RevealHeading
+              as="h1"
+              text="Vielen Dank fur deine Bestellung."
+              className="mt-4 text-4xl md:text-5xl font-unbounded font-black text-zinc-900 dark:text-white"
+            />
             <p className="mt-5 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
               Deine Zahlung wurde erfolgreich verarbeitet. Du wirst in Kurze weitere Informationen zu deiner Bestellung und den nachsten Schritten erhalten.
             </p>

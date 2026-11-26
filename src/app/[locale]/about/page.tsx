@@ -150,6 +150,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                             src={aboutImage}
                             alt={aboutTitle.replace(/<[^>]*>/g, '').trim() || (locale === 'de' ? 'Über mich' : 'About')}
                             fill
+                            sizes="(max-width: 1152px) 100vw, 1152px"
                             className="object-cover"
                             priority
                         />

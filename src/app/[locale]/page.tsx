@@ -116,7 +116,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                     <AboutSectionImage
                       src={aboutImageUrl}
                       alt={aboutImageAlt}
-                      priority
                     />
                   ) : null;
                 })()}
@@ -154,8 +153,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 ? String(acf.contact_email)
                 : undefined
             }
-            faqPhoneCardTitle={acf.faq_phone_card_title}
-            faqPhoneCardDescription={acf.faq_phone_card_description}
             faqEmailCardTitle={acf.faq_email_card_title}
             faqEmailCardDescription={acf.faq_email_card_description}
           />

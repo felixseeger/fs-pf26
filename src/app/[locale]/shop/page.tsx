@@ -4,6 +4,7 @@ import { getCanonicalUrl } from '@/lib/site-config';
 import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShopGrid from '@/components/shop/ShopGrid';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const revalidate = 60;
 
@@ -40,9 +41,11 @@ export default async function ShopPage() {
             />
           </div>
           <header className="max-w-3xl mb-16">
-            <h1 className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight">
-              Shop
-            </h1>
+            <RevealHeading
+              as="h1"
+              text="Shop"
+              className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
+            />
             <p className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Digital downloads, physical products, and services — ready to order.
             </p>

@@ -4,6 +4,7 @@ import { getCanonicalUrl } from '@/lib/site-config';
 import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import PostList from '@/components/blog/PostList';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
     title: 'Blog',
@@ -24,9 +25,13 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                     <Breadcrumb items={getBreadcrumbItems('/blog')} />
                 </div>
                 <header className="max-w-2xl mb-16">
-                    <h1 className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight">
-                        Latest <span className="text-blue-600 dark:text-blue-500">Insights.</span>
-                    </h1>
+                    <RevealHeading
+                        as="h1"
+                        text="Latest Insights."
+                        accent="last"
+                        accentClassName="text-blue-600 dark:text-blue-500"
+                        className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
+                    />
                     <p className="text-xl text-zinc-600 dark:text-zinc-400">
                         A collection of articles covering design systems, high-performance web development,
                         and the evolution of digital products.

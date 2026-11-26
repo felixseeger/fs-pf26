@@ -7,6 +7,7 @@ import { WPPortfolioItem } from '@/types/wordpress';
 import { LayoutGrid, ArrowRight } from 'lucide-react';
 import { getCategoriesFromPortfolioItems, filterPortfolioItemsByCategory } from '@/lib/portfolio-utils';
 import PortfolioCategoryFilter from '@/components/portfolio/PortfolioCategoryFilter';
+import RevealHeading from '@/components/ui/RevealHeading';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -40,7 +41,7 @@ function MasonryCard({
     >
       <div
         className={`relative w-full overflow-hidden will-change-[clip-path] ${
-          variant === 'tall' ? 'aspect-[3/4] min-h-[320px]' : 'aspect-video'
+          variant === 'tall' ? 'aspect-3/4 min-h-80' : 'aspect-video'
         }`}
         data-portfolio-card-image
         style={{ clipPath: 'inset(0 100% 0 0)' }}
@@ -60,7 +61,7 @@ function MasonryCard({
             </span>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
           <h3
             className="text-white font-bold text-lg line-clamp-2 drop-shadow-md"
@@ -76,7 +77,7 @@ function ViewAllCTA({ arrowRef }: { arrowRef: React.RefObject<SVGElement | null>
   return (
     <Link
       href="/portfolio"
-      className="group flex flex-col items-center justify-center rounded-xl overflow-hidden bg-primary text-primary-foreground p-8 md:p-10 min-h-[280px] break-inside-avoid mb-6 hover:bg-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+      className="group flex flex-col items-center justify-center rounded-xl overflow-hidden bg-primary text-primary-foreground p-8 md:p-10 min-h-70 break-inside-avoid mb-6 hover:bg-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
       data-portfolio-cta
     >
       <div className="flex gap-2 mb-4">
@@ -100,7 +101,6 @@ function ViewAllCTA({ arrowRef }: { arrowRef: React.RefObject<SVGElement | null>
 export default function SelectedWorksSection({ items, maxItems = 6 }: SelectedWorksSectionProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
 
@@ -114,25 +114,9 @@ export default function SelectedWorksSection({ items, maxItems = 6 }: SelectedWo
 
   useGSAP(() => {
     const section = sectionRef.current;
-    const headline = headlineRef.current;
     const desc = descRef.current;
     const arrow = arrowRef.current;
     if (!section) return;
-
-    if (headline) {
-      gsap.set(headline, { clipPath: 'inset(0 100% 0 0)' });
-      gsap.to(headline, {
-        clipPath: 'inset(0 0% 0 0)',
-        duration: 1,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 80%',
-          end: 'top 50%',
-          scrub: 1.2,
-        },
-      });
-    }
 
     if (desc) {
       gsap.set(desc, { clipPath: 'inset(100% 0 0 0)' });
@@ -208,16 +192,11 @@ export default function SelectedWorksSection({ items, maxItems = 6 }: SelectedWo
               Portfolio
             </span>
           </div>
-          <div
-            ref={headlineRef}
-            className="overflow-hidden will-change-[clip-path] mb-6"
-            style={{ clipPath: 'inset(0 100% 0 0)' }}
-          >
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-unbounded font-black text-black dark:text-white">
-              <span>{SECTION_TITLE.split(' ')[0]}</span>{' '}
-              <span className="text-transparent" style={{ WebkitTextStroke: '2px hsl(var(--primary))' }}>{SECTION_TITLE.split(' ')[1]}</span>
-            </h2>
-          </div>
+          <RevealHeading
+            as="h2"
+            text={SECTION_TITLE}
+            className="mb-6 text-4xl md:text-5xl lg:text-6xl font-unbounded font-black text-black dark:text-white"
+          />
           <div
             ref={descRef}
             className="overflow-hidden will-change-[clip-path]"

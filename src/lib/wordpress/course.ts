@@ -69,23 +69,33 @@ export function resolveGalleryImages(
  * Use this when ACF returns IDs instead of objects and _embedded doesn't contain the attachments.
  */
 export async function fetchGalleryMediaByIds(ids: number[]): Promise<ACFImage[]> {
-  if (ids.length === 0) return [];
+  const uniqueIds = Array.from(new Set(ids.filter((id) => Number.isInteger(id) && id > 0)));
+  if (uniqueIds.length === 0) return [];
 
   try {
-    // Fetch all media items in parallel
-    const mediaPromises = ids.map((id) =>
-      fetchWordPress<FeaturedMedia>(`/media/${id}`, {}, { suppressErrorLogging: true })
+    // Batch-fetch up to 100 media items in a single WP REST API request
+    const mediaList = await fetchWordPress<FeaturedMedia[]>(
+      '/media',
+      {
+        include: uniqueIds.slice(0, 100).join(','),
+        per_page: Math.min(uniqueIds.length, 100),
+      },
+      { suppressErrorLogging: true }
     );
-    const mediaResults = await Promise.all(mediaPromises);
 
-    return mediaResults
-      .filter((media): media is FeaturedMedia => media !== null && media !== undefined)
+    if (!Array.isArray(mediaList)) return [];
+
+    const byId = new Map<number, FeaturedMedia>(mediaList.map((m) => [m.id, m]));
+
+    return uniqueIds
+      .map((id) => byId.get(id))
+      .filter((media): media is FeaturedMedia => Boolean(media))
       .map((media) => ({
         ID: media.id,
         id: media.id,
         url: media.source_url,
         alt: media.alt_text || '',
-        title: '', // FeaturedMedia doesn't typically have title in this context
+        title: '',
         width: media.media_details?.width || 0,
         height: media.media_details?.height || 0,
         sizes: {

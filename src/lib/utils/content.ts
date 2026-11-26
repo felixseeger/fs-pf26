@@ -65,16 +65,25 @@ export function decodeHtmlEntities(html: string): string {
 }
 
 /**
- * Sanitize HTML by removing script tags and event handlers
+ * Sanitize CMS HTML for SSR and client rendering by stripping dangerous tags,
+ * inline event handlers, and executable URI schemes.
  * @param html - HTML string to sanitize
  * @returns Sanitized HTML string
  */
 export function sanitizeHtml(html: string): string {
+  if (!html) return '';
   return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/\s*on\w+="[^"]*"/gi, '')
-    .replace(/\s*on\w+='[^']*'/gi, '');
+    // Remove dangerous elements and their contents
+    .replace(/<(script|style|iframe|object|embed|applet|form|svg|math)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    // Remove standalone / self-closing dangerous elements
+    .replace(/<(script|style|iframe|object|embed|applet|base|meta|link|form|svg|math)\b[^>]*\/?>/gi, '')
+    // Remove inline event handlers (quoted, single-quoted, or unquoted)
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    // Neutralize javascript:, vbscript:, and data:text/html URIs in href/src/xlink:href/action
+    .replace(
+      /(\s+(?:href|src|xlink:href|action|formaction)\s*=\s*["']?)\s*(?:javascript|vbscript|data\s*:\s*text\/html):/gi,
+      '$1#'
+    );
 }
 
 // =============================================================================

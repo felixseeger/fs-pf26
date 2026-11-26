@@ -8,7 +8,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { useTranslations } from 'next-intl';
-import PropertyMap from '@/components/contact/PropertyMap';
+import dynamic from 'next/dynamic';
+import RevealHeading from '@/components/ui/RevealHeading';
+
+const PropertyMap = dynamic(
+    () => import('@/components/contact/PropertyMap'),
+    { ssr: false }
+);
 import type { Property } from '@/types/property';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -74,25 +80,6 @@ export default function ContactPageClient({ contactData }: ContactPageClientProp
     const contactStripRef = useRef<HTMLElement>(null);
 
     useGSAP(() => {
-        // Page title clip-path wipe
-        if (heroRef.current) {
-            const heading = heroRef.current.querySelector('h1');
-            if (heading) {
-                gsap.set(heading, { clipPath: 'inset(0 100% 0 0)' });
-                gsap.to(heading, {
-                    clipPath: 'inset(0 0% 0 0)',
-                    duration: 1,
-                    ease: 'power2.out',
-                    scrollTrigger: {
-                        trigger: heroRef.current,
-                        start: 'top 85%',
-                        end: 'top 50%',
-                        scrub: 1.2,
-                    },
-                });
-            }
-        }
-
         // Image + form panel staggered entrance
         const imageEl = imageRef.current;
         const formEl = formPanelRef.current;
@@ -214,12 +201,11 @@ export default function ContactPageClient({ contactData }: ContactPageClientProp
                         <span className="w-12 h-px bg-zinc-300 dark:bg-zinc-800" />
                         <span className="text-xs uppercase tracking-widest font-bold text-zinc-500">{t('badge')}</span>
                     </div>
-                    <h1
-                        className="text-5xl md:text-6xl lg:text-7xl font-unbounded font-black text-zinc-900 dark:text-white will-change-[clip-path] wrap-break-word"
-                        style={{ clipPath: 'inset(0 100% 0 0)' }}
-                    >
-                        {contactData.contactTitle || contactData.pageTitle}
-                    </h1>
+                    <RevealHeading
+                        as="h1"
+                        text={contactData.contactTitle || contactData.pageTitle || ''}
+                        className="text-5xl md:text-6xl lg:text-7xl font-unbounded font-black text-zinc-900 dark:text-white wrap-break-word"
+                    />
                 </header>
             ) : null}
 
@@ -228,14 +214,14 @@ export default function ContactPageClient({ contactData }: ContactPageClientProp
                 <div className="max-w-6xl mx-auto px-6 lg:px-10">
                     <div className="grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-2xl">
                         {/* Left — Map */}
-                        <div ref={imageRef} className="relative h-64 lg:h-auto min-h-[400px]">
+                        <div ref={imageRef} className="relative h-64 lg:h-auto min-h-100">
                             {(() => {
                                 const myLocation: Property = {
                                     id: 'my-location',
                                     title: contactData.headquarters.title,
                                     address: contactData.headquarters.address,
-                                    lat: 51.2352,
-                                    lng: 6.7385,
+                                    lat: 51.2314634,
+                                    lng: 6.7447985,
                                     status: 'For Sale',
                                     price: 0,
                                     type: 'Commercial',
@@ -252,27 +238,16 @@ export default function ContactPageClient({ contactData }: ContactPageClientProp
                                     />
                                 );
                             })()}
-                            
-                            {/* Brand lime availability badge */}
-                            <div className="absolute bottom-6 left-6 z-10">
-                                <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-mono uppercase tracking-wider font-bold rounded-sm">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                                    {t('availableForProjects')}
-                                </span>
-                            </div>
                         </div>
 
                         {/* Right — Form */}
                         <div ref={formPanelRef} className="bg-[#d4e542] p-8 lg:p-12">
                             {headingLines.length > 0 && (
-                                <h2 className="font-unbounded font-black text-4xl lg:text-5xl xl:text-6xl text-zinc-900 mb-3 leading-[0.95] wrap-break-word">
-                                    {headingLines.map((line, i) => (
-                                        <span key={i}>
-                                            {line}
-                                            {i < headingLines.length - 1 && <br />}
-                                        </span>
-                                    ))}
-                                </h2>
+                                <RevealHeading
+                                    as="h2"
+                                    text={contactData.form.heading}
+                                    className="font-unbounded font-black text-4xl lg:text-5xl xl:text-6xl text-zinc-900 mb-3 leading-[0.95] wrap-break-word"
+                                />
                             )}
                             <p className="text-zinc-700 mb-8 text-sm leading-relaxed">
                                 {contactData.form.subheading}

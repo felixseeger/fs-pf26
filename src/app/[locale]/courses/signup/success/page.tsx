@@ -4,6 +4,7 @@ import { CheckCircle } from 'lucide-react';
 import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import PurchaseTracker from '@/components/analytics/PurchaseTracker';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
   title: 'Payment Successful',
@@ -39,9 +40,13 @@ export default async function CheckoutSuccessPage({ searchParams }: SuccessPageP
         <div className="flex justify-center mb-6">
           <CheckCircle className="w-16 h-16 text-green-500" />
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-          Payment Successful!
-        </h1>
+        <RevealHeading
+          as="h1"
+          text="Payment Successful!"
+          className="text-3xl md:text-4xl font-bold text-foreground mb-4"
+          animateOnScroll={false}
+          delay={0.1}
+        />
         <p className="text-muted-foreground mb-6">
           Thank you for enrolling. You&apos;ll receive a confirmation email shortly
           with everything you need to get started.

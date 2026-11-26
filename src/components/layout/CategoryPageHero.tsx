@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/navigation';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 interface CategoryPageHeroProps {
   name: string;
@@ -64,9 +65,11 @@ export default function CategoryPageHero({
           </span>
 
           {/* Category Name */}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
-            {name}
-          </h1>
+          <RevealHeading
+            as="h1"
+            text={name}
+            className="mb-4 text-4xl md:text-5xl lg:text-6xl font-bold"
+          />
 
           {/* Description */}
           {description && (

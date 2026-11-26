@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { useTheme } from 'next-themes';
 import MaintenanceScene from './MaintenanceScene';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 interface MenuItem {
   ID: number;
@@ -58,6 +59,7 @@ export default function MaintenancePage() {
     animationScript: DEFAULT_SCRIPT,
     impressumParts: {},
   });
+  const plainTitle = pageData.title.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() || 'Under Maintenance';
 
   useEffect(() => {
     setMounted(true);
@@ -146,10 +148,13 @@ export default function MaintenancePage() {
           </div>
 
           {/* Title from WordPress ACF */}
-          <h2 
+          <RevealHeading
+            as="h2"
+            text={plainTitle}
             className="pt-6 text-2xl md:text-3xl font-bold text-white mb-4 text-center"
             style={{ fontFamily: 'var(--font-unbounded), sans-serif' }}
-            dangerouslySetInnerHTML={{ __html: pageData.title }}
+            animateOnScroll={false}
+            delay={0.1}
           />
 
           {/* Maintenance Message */}

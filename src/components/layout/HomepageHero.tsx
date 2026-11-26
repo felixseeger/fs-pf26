@@ -7,9 +7,16 @@ import Autoplay from 'embla-carousel-autoplay';
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { WPPortfolioItem } from '@/types/wordpress';
 import { Link } from '@/i18n/navigation';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import PixelatedVideoSlide from '@/components/Pixelated/PixelatedVideoSlide';
 import DotMatrix from '@/components/DotMatrix/DotMatrix';
+import RevealHeading from '@/components/ui/RevealHeading';
+import { sanitizeHtml, stripHtml } from '@/lib/utils/content';
+
+const PixelatedVideoSlide = dynamic(
+  () => import('@/components/Pixelated/PixelatedVideoSlide'),
+  { ssr: false }
+);
 
 interface HomepageHeroProps {
   items?: WPPortfolioItem[];
@@ -116,8 +123,6 @@ export default function HomepageHero({
     if (emblaApi) emblaApi.scrollTo(index);
   }, [emblaApi]);
 
-  if (!mounted) return <div className="h-screen bg-background" suppressHydrationWarning />;
-
   const hasPortfolioSlides = Array.isArray(items) && items.length > 0;
   const displayItems = hasPortfolioSlides ? items : ([{ id: 0, title: { rendered: 'Felix Seeger' }, excerpt: { rendered: '' }, slug: '' }] as unknown as typeof items);
   // Use ACF slide title if set, otherwise fall back to first portfolio item title
@@ -152,33 +157,36 @@ export default function HomepageHero({
         {(
           <div className="absolute inset-0 z-[1] overflow-hidden" ref={emblaRef}>
             <div className="flex h-full">
-              {/* First slide: pixelated video + text effect */}
+              {/* First slide: pixelated video + text effect (client-only WebGL) */}
               <div key="hero-slide-pixelated" className="flex-none w-full h-full relative">
-                <PixelatedVideoSlide
-                  videoSrc={HERO_REF_MP4}
-                  text={firstItemTitle}
-                  className="w-full h-full"
-                />
+                {mounted && (
+                  <PixelatedVideoSlide
+                    videoSrc={HERO_REF_MP4}
+                    text={firstItemTitle}
+                    className="w-full h-full"
+                  />
+                )}
               </div>
-              {hasPortfolioSlides && items.map((item) => {
+              {hasPortfolioSlides && items.map((item, idx) => {
                 const featuredImage = item._embedded?.['wp:featuredmedia']?.[0];
                 return (
                   <div key={`hero-slide-${item.id}`} className="flex-none w-full h-full relative">
-                    {featuredImage?.source_url && (
-                      <div className="featured-image-write-in absolute inset-0">
+                    <div className="featured-image-write-in absolute inset-0">
+                      {featuredImage?.source_url && (
                         <Image
                           src={featuredImage.source_url}
                           alt={featuredImage.alt_text || item.title.rendered}
                           fill
                           className="object-cover"
-                          priority
+                          priority={idx === 0}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
                           sizes="100vw"
                         />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-background/40" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(233,255,19,0.08),transparent_70%)] opacity-60" />
+                      )}
+                      <div className="absolute inset-0 z-1 bg-background/40" />
+                      <div className="absolute inset-0 z-1 bg-gradient-to-t from-black via-transparent to-transparent opacity-90" />
+                      <div className="absolute inset-0 z-1 bg-[radial-gradient(circle_at_20%_80%,rgba(233,255,19,0.08),transparent_70%)] opacity-60" />
+                    </div>
                   </div>
                 );
               })}
@@ -211,21 +219,22 @@ export default function HomepageHero({
                     transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <motion.div
-                      initial={{ opacity: -30, y: 20 }}
+                      initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: -39 }}
                       transition={{ delay: 0.5, duration: 0.6 }}
                     >
                       <span className="inline-block max-w-xs truncate px-4 py-1.5 md:px-5 md:py-2 mb-6 md:mb-8 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full">
                         {badge}
                       </span>
-                      <h2
+                      <RevealHeading
+                        as="h2"
+                        text={stripHtml(title)}
                         className="text-5xl md:text-6xl lg:text-[10rem] font-unbounded font-black leading-[0.85] md:leading-[0.8] text-white mb-6 md:mb-10 drop-shadow-2xl uppercase italic tracking-tighter"
-                        dangerouslySetInnerHTML={{ __html: title }}
                       />
                       {subtitle && (
                         <div
                           className="text-base md:text-lg lg:text-2xl text-zinc-300 max-w-2xl font-medium leading-relaxed mb-8 md:mb-12 line-clamp-3 drop-shadow-lg font-poppins"
-                          dangerouslySetInnerHTML={{ __html: subtitle }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(subtitle) }}
                         />
                       )}
                       <div className="flex flex-wrap gap-4 md:gap-6">
@@ -274,7 +283,7 @@ export default function HomepageHero({
                   transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <motion.div
-                    initial={{ opacity: -30, y: 20 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: -39 }}
                     transition={{ delay: 0.5, duration: 0.6 }}
                   >
@@ -294,14 +303,15 @@ export default function HomepageHero({
                         Portfolio
                       </span>
                     )}
-                    <h2
+                    <RevealHeading
+                      as="h2"
+                      text={stripHtml(item.title.rendered)}
                       className="text-5xl md:text-6xl lg:text-[10rem] font-unbounded font-black leading-[0.85] md:leading-[0.8] text-white mb-6 md:mb-10 drop-shadow-2xl uppercase italic tracking-tighter"
-                      dangerouslySetInnerHTML={{ __html: item.title.rendered }}
                     />
                     {item.excerpt?.rendered && (
                       <div
                         className="text-base md:text-lg lg:text-2xl text-zinc-300 max-w-2xl font-medium leading-relaxed mb-8 md:mb-12 line-clamp-3 drop-shadow-lg font-poppins"
-                        dangerouslySetInnerHTML={{ __html: item.excerpt.rendered }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.excerpt.rendered) }}
                       />
                     )}
                     <div className="flex flex-wrap gap-4 md:gap-6">

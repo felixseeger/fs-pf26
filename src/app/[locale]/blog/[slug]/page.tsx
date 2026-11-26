@@ -7,6 +7,7 @@ import { getCanonicalUrl } from '@/lib/site-config';
 import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export async function generateStaticParams() {
   const posts = await getPosts(100, 1).catch(() => []);
@@ -120,9 +121,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           )}
 
-          <h1 
-            className="text-4xl md:text-5xl font-bold mb-4 text-black dark:text-white"
-            dangerouslySetInnerHTML={{ __html: post.title.rendered }}
+          <RevealHeading
+            as="h1"
+            text={postTitle}
+            className="mb-4 text-4xl md:text-5xl font-bold text-black dark:text-white"
           />
           
           <div className="flex items-center gap-4 text-sm text-zinc-600 dark:text-zinc-400">
@@ -146,6 +148,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               src={featuredImage.source_url}
               alt={featuredImage.alt_text || post.title.rendered}
               fill
+              sizes="(max-width: 896px) 100vw, 896px"
               className="object-cover"
               priority
             />

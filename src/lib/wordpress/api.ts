@@ -30,6 +30,9 @@ export const DEFAULT_FETCH_OPTIONS: RequestInit = {
   },
 };
 
+/** Abort a WordPress request if the backend stalls, so chained fallbacks cannot hang an entire page render. */
+const FETCH_TIMEOUT_MS = 12_000;
+
 // =============================================================================
 // Types
 // =============================================================================
@@ -163,7 +166,9 @@ export async function fetchWordPress<T>(
   const { skipRestBase = false, suppressErrorLogging = false, returnUndefinedOn404 = false, ...fetchOptions } = options;
   const url = buildUrl(endpoint, params, skipRestBase);
 
-  console.log('Fetching from WordPress API:', url);
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Fetching from WordPress API:', url);
+  }
 
   try {
     const response = await fetch(url, {
@@ -173,9 +178,12 @@ export async function fetchWordPress<T>(
         ...DEFAULT_FETCH_OPTIONS.headers,
         ...fetchOptions.headers,
       },
+      signal: fetchOptions.signal ?? AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
-    console.log('WordPress API response status:', response.status);
+    if (process.env.NODE_ENV === 'development') {
+      console.log('WordPress API response status:', response.status);
+    }
 
     if (!response.ok) {
       if (returnUndefinedOn404 && response.status === 404) {
@@ -204,10 +212,12 @@ export async function fetchWordPress<T>(
 
     const data = await response.json();
 
-    console.log(
-      'WordPress API data received:',
-      Array.isArray(data) ? `${data.length} items` : 'single item'
-    );
+    if (process.env.NODE_ENV === 'development') {
+      console.log(
+        'WordPress API data received:',
+        Array.isArray(data) ? `${data.length} items` : 'single item'
+      );
+    }
 
     return data as T;
   } catch (error) {

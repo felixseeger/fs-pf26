@@ -3,6 +3,7 @@ import PostList from "@/components/blog/PostList";
 import { getPostsByCategory, getCategories } from "@/lib/wordpress";
 import { notFound } from "next/navigation";
 import Breadcrumb from "@/components/ui/Breadcrumb";
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export async function generateStaticParams() {
   const categories = await getCategories().catch(() => []);
@@ -83,9 +84,11 @@ export default async function CategoryPage({ params }: Props) {
         </div>
         {/* Category Header */}
         <header className="mb-16 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 text-black dark:text-white">
-            {category.name}
-          </h1>
+          <RevealHeading
+            as="h1"
+            text={category.name}
+            className="mb-4 text-5xl md:text-6xl font-bold text-black dark:text-white"
+          />
           {category.description && (
             <p className="text-xl text-zinc-600 dark:text-zinc-400 mb-2">
               {category.description}

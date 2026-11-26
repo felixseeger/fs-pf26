@@ -4,6 +4,7 @@ import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShopCartSummary from '@/components/shop/ShopCartSummary';
 import { getCanonicalUrl } from '@/lib/site-config';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
   title: 'Cart | Shop',
@@ -32,9 +33,11 @@ export default function ShopCartPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500">
               Cart
             </p>
-            <h1 className="mt-3 text-5xl md:text-6xl font-unbounded font-black text-zinc-900 dark:text-white">
-              Warenkorb
-            </h1>
+            <RevealHeading
+              as="h1"
+              text="Warenkorb"
+              className="mt-3 text-5xl md:text-6xl font-unbounded font-black text-zinc-900 dark:text-white"
+            />
             <p className="mt-5 text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl">
               Uberprufe deine Auswahl, passe Mengen an und gehe anschliessend weiter zur Kasse.
             </p>

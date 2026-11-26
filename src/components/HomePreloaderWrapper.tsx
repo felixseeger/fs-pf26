@@ -1,9 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import PreloaderAnimation from '@/components/ui/PreloaderAnimation';
+import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const PreloaderAnimation = dynamic(
+  () => import('@/components/ui/PreloaderAnimation'),
+  { ssr: false }
+);
 
 gsap.registerPlugin(ScrollTrigger);
 

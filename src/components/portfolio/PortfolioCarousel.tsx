@@ -1,13 +1,16 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
-import Lightbox from 'yet-another-react-lightbox';
-import Video from 'yet-another-react-lightbox/plugins/video';
-import 'yet-another-react-lightbox/styles.css';
 import type { SliderMediaItem } from '@/lib/wordpress/portfolio-media';
+
+const PortfolioLightbox = dynamic(
+    () => import('@/components/portfolio/PortfolioLightbox'),
+    { ssr: false }
+);
 
 interface PortfolioCarouselProps {
     /** Slider items: images and/or videos from ACF portfolio_slider_media */
@@ -165,19 +168,18 @@ export default function PortfolioCarousel({ slides }: PortfolioCarouselProps) {
                 </>
             )}
 
-            <Lightbox
-                open={isOpen}
-                close={() => setIsOpen(false)}
-                index={selectedIndex}
-                slides={lightboxSlides}
-                plugins={[Video]}
-                on={{
-                    view: ({ index }) => {
+            {isOpen && (
+                <PortfolioLightbox
+                    open={isOpen}
+                    close={() => setIsOpen(false)}
+                    index={selectedIndex}
+                    slides={lightboxSlides}
+                    onView={(index) => {
                         setSelectedIndex(index);
                         scrollTo(index);
-                    }
-                }}
-            />
+                    }}
+                />
+            )}
         </div>
     );
 }

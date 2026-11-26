@@ -12,6 +12,7 @@ import PortfolioPostNavigation from '@/components/portfolio/PortfolioPostNavigat
 import ServicesUsed from '@/components/portfolio/ServicesUsed';
 import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import RevealHeading from '@/components/ui/RevealHeading';
 import { routing } from '@/i18n/routing';
 
 export async function generateStaticParams() {
@@ -148,9 +149,10 @@ export default async function PortfolioItemPage({ params }: PortfolioItemPagePro
                         </div>
                     )}
 
-                    <h1
-                        className="text-4xl md:text-6xl font-black mb-6 text-zinc-900 dark:text-white leading-tight break-words"
-                        dangerouslySetInnerHTML={{ __html: displayTitle }}
+                    <RevealHeading
+                        as="h1"
+                        text={displayTitle.replace(/<[^>]*>/g, '').trim()}
+                        className="mb-6 text-4xl md:text-6xl font-black text-zinc-900 dark:text-white leading-tight wrap-break-word"
                     />
                 </header>
 

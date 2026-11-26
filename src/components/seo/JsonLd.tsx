@@ -44,7 +44,7 @@ export default function JsonLd() {
           { ...organization, '@id': `${siteUrl}/#organization` },
           { ...website },
           { ...person },
-        ]),
+        ]).replace(/</g, '\\u003c'),
       }}
     />
   );

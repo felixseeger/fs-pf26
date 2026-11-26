@@ -1,11 +1,13 @@
 "use client";
 import "./DotMatrix.css";
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 
 import { DottedShader } from "./shaders";
 
 interface DotMatrixProps {
   color?: string;
+  colorLight?: string;
   delay?: number;
   speed?: number;
   dotSize?: number;
@@ -26,13 +28,23 @@ const hexToRgb = (hex: string): [number, number, number] => {
 
 const DotMatrix = ({
   color = "#61dafb",
+  colorLight = "#6366f1",
   delay = 0,
   speed = 0.01,
   dotSize = 2,
   spacing = 5,
   opacity = 0.85,
 }: DotMatrixProps) => {
-  const rgbColor = useMemo(() => hexToRgb(color), [color]);
+  const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Use theme-aware color
+  const effectiveColor = mounted && theme === 'light' ? colorLight : color;
+  const rgbColor = useMemo(() => hexToRgb(effectiveColor), [effectiveColor]);
 
   const shaderCode = useMemo(() => {
     const glslDelay = Number(delay).toFixed(2);

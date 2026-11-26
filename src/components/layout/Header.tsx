@@ -8,7 +8,13 @@ import { useTheme } from 'next-themes';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import LiquidGradientBackground, { type GradientColor } from '@/components/ui/LiquidGradientBackground';
+import dynamic from 'next/dynamic';
+import type { GradientColor } from '@/components/ui/LiquidGradientBackground';
+
+const LiquidGradientBackground = dynamic(
+  () => import('@/components/ui/LiquidGradientBackground'),
+  { ssr: false }
+);
 import { DEFAULT_SOCIAL_URLS } from '@/lib/site-config';
 import { playMenuOpen, playMenuClose, playMenuSelect } from '@/lib/menu-sounds';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';

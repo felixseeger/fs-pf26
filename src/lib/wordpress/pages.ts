@@ -103,25 +103,22 @@ export async function getLegalPages(
   slugs: string[] = DEFAULT_LEGAL_SLUGS,
   lang?: string
 ): Promise<LegalPageItem[]> {
+  const uniqueSlugs = Array.from(new Set(slugs));
+  const pages = await Promise.all(
+    uniqueSlugs.map((slug) => getPageBySlug(slug, lang).catch(() => undefined))
+  );
+
   const seen = new Set<string>();
   const results: LegalPageItem[] = [];
-  for (const slug of slugs) {
-    if (seen.has(slug)) continue;
-    try {
-      const page = await getPageBySlug(slug, lang);
-      if (page?.slug && page?.title?.rendered) {
-        if (seen.has(page.slug)) continue;
-        seen.add(page.slug);
-        const title = page.title.rendered.replace(/<[^>]*>/g, '').trim();
-        results.push({
-          title: title || page.slug,
-          slug: page.slug,
-          link: `/${page.slug}`,
-        });
-      }
-    } catch {
-      // Skip missing slugs
-    }
+  for (const page of pages) {
+    if (!page?.slug || !page?.title?.rendered || seen.has(page.slug)) continue;
+    seen.add(page.slug);
+    const title = page.title.rendered.replace(/<[^>]*>/g, '').trim();
+    results.push({
+      title: title || page.slug,
+      slug: page.slug,
+      link: `/${page.slug}`,
+    });
   }
   return results;
 }

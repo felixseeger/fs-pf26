@@ -1,0 +1,14 @@
+.word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.char {
+  display: inline-block;
+  white-space: pre;
+  transform-origin: left center;
+}
+
+.space {
+  white-space: break-spaces;
+}

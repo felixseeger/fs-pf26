@@ -7,6 +7,7 @@ import { getBreadcrumbItems } from '@/lib/breadcrumbs';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ServiceGrid from '@/components/services/ServiceGrid';
 import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 export const metadata: Metadata = {
     title: 'Services',
@@ -57,15 +58,13 @@ export default async function ServicesPage({
                     <Breadcrumb items={getBreadcrumbItems('/services')} />
                 </div>
                 <header className="max-w-3xl mb-16">
-                    <h1 className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight">
-                        {heroHeadline === fallback.headline ? (
-                            <>
-                                {fallback.lead}<span className="text-blue-600 dark:text-blue-500">{fallback.accent}</span>
-                            </>
-                        ) : (
-                            heroHeadline
-                        )}
-                    </h1>
+                    <RevealHeading
+                        as="h1"
+                        text={heroHeadline}
+                        accent={heroHeadline === fallback.headline ? 'last' : undefined}
+                        accentClassName="text-blue-600 dark:text-blue-500"
+                        className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
+                    />
                     <p className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed whitespace-pre-line">
                         {heroSubheadline}
                     </p>
@@ -74,9 +73,12 @@ export default async function ServicesPage({
                 {hasTrust && (
                     <section className="max-w-3xl mb-20" aria-labelledby="trust-heading">
                         {acf?.trust_headline?.trim() && (
-                            <h2 id="trust-heading" className="text-3xl font-bold text-zinc-900 dark:text-white mb-6">
-                                {acf.trust_headline}
-                            </h2>
+                            <RevealHeading
+                                as="h2"
+                                id="trust-heading"
+                                text={acf.trust_headline}
+                                className="text-3xl font-bold text-zinc-900 dark:text-white mb-6"
+                            />
                         )}
                         {acf?.trust_body && (
                             <div
@@ -110,9 +112,12 @@ export default async function ServicesPage({
                 {hasCta && (
                     <section className="mt-20 pt-16 border-t border-zinc-200 dark:border-zinc-800 text-center" aria-labelledby="cta-heading">
                         {acf?.cta_headline?.trim() && (
-                            <h2 id="cta-heading" className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white mb-6">
-                                {acf.cta_headline}
-                            </h2>
+                            <RevealHeading
+                                as="h2"
+                                id="cta-heading"
+                                text={acf.cta_headline}
+                                className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white mb-6"
+                            />
                         )}
                         {acf?.cta_button_text?.trim() && (
                             <Link

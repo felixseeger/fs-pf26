@@ -4,7 +4,6 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { CookieConsentProvider } from "@/components/providers/CookieConsentProvider";
-import { TamboProvider } from "@/components/providers/TamboProvider";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import CookieConsentBanner from "@/components/ui/CookieConsentBanner";
@@ -76,9 +75,10 @@ export default async function LocaleLayout({
     href: toFrontendHref(item.url).href,
   });
 
-  const [wpPrimary, wpQuick] = await Promise.all([
+  const [wpPrimary, wpQuick, homepage] = await Promise.all([
     getMenuItems('primary-navigation', locale).catch(() => []),
     getMenuItems('quick-links', locale).catch(() => []),
+    getHomePage({ lang: locale }).catch(() => null),
   ]);
 
   const primaryRaw  = wpPrimary.map(toNavItem).filter(i => i.name && i.href);
@@ -93,8 +93,6 @@ export default async function LocaleLayout({
         ? quickRaw
         : [];
 
-  // Fetch homepage ACF fields for WhatsApp config (build-time)
-  const homepage = await getHomePage({ lang: locale }).catch(() => null);
   const acf = homepage?.acf ?? homepage?.meta_box;
   const waPhone = acf?.whatsapp_phone?.trim() || "";
 
@@ -113,58 +111,57 @@ export default async function LocaleLayout({
       />
       <NextIntlClientProvider locale={locale} messages={messages}>
         <JsonLd />
-        <TamboProvider>
-          <ThemeProvider>
-            <ShopCartProvider>
-              <CookieConsentProvider>
-                <PageTransitionProvider defaultTransition="slideRight">
-                  <SmoothScroll>
-                    <div
-                      className="scroll-smooth font-poppins antialiased flex flex-col min-h-screen bg-background text-foreground"
+        <ThemeProvider>
+          <ShopCartProvider>
+            <CookieConsentProvider>
+              <PageTransitionProvider defaultTransition="slideRight">
+                <SmoothScroll>
+                  <div
+                    suppressHydrationWarning
+                    className="scroll-smooth font-poppins antialiased flex flex-col min-h-screen bg-background text-foreground"
+                  >
+                    <a
+                      href="#main-content"
+                      className="skip-link bg-primary text-primary-foreground"
                     >
-                      <a
-                        href="#main-content"
-                        className="skip-link bg-primary text-primary-foreground"
-                      >
-                        Skip to main content
-                      </a>
-                      <Header locale={locale} navItems={primaryNavItems.length > 0 ? primaryNavItems : undefined} />
-                      <main className="grow" id="main-content">
-                        {children}
-                      </main>
-                      <Footer locale={locale} />
-                    </div>
-                    <ScrollToTop threshold={400} />
-                  </SmoothScroll>
-                </PageTransitionProvider>
-                <CookieConsentBanner />
-                <CookieSettingsButton />
-                {waPhone && (
-                  <WhatsAppButton
-                    phone={waPhone}
-                    message={acf?.whatsapp_message?.trim() || undefined}
-                    contactName={
-                      acf?.whatsapp_contact_name?.trim() || undefined
-                    }
-                    contactRole={
-                      acf?.whatsapp_contact_role?.trim() || undefined
-                    }
-                    headerText={
-                      acf?.whatsapp_header_text?.trim() || undefined
-                    }
-                  />
-                )}
-              </CookieConsentProvider>
-            </ShopCartProvider>
-          </ThemeProvider>
-        </TamboProvider>
+                      Skip to main content
+                    </a>
+                    <Header locale={locale} navItems={primaryNavItems.length > 0 ? primaryNavItems : undefined} />
+                    <main className="grow" id="main-content">
+                      {children}
+                    </main>
+                    <Footer locale={locale} />
+                  </div>
+                  <ScrollToTop threshold={400} />
+                </SmoothScroll>
+              </PageTransitionProvider>
+              <CookieConsentBanner />
+              <CookieSettingsButton />
+              {waPhone && (
+                <WhatsAppButton
+                  phone={waPhone}
+                  message={acf?.whatsapp_message?.trim() || undefined}
+                  contactName={
+                    acf?.whatsapp_contact_name?.trim() || undefined
+                  }
+                  contactRole={
+                    acf?.whatsapp_contact_role?.trim() || undefined
+                  }
+                  headerText={
+                    acf?.whatsapp_header_text?.trim() || undefined
+                  }
+                />
+              )}
+            </CookieConsentProvider>
+          </ShopCartProvider>
+        </ThemeProvider>
       </NextIntlClientProvider>
       <SpeedInsights />
       <PlausibleAnalytics />
       {tamboProjectId && (
         <Script
           src={`https://cdn.tambo.co/${tamboProjectId}.js`}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       )}
     </>

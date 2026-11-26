@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,27 +42,17 @@ interface AboutSectionContentProps {
 export default function AboutSectionContent({ title, contentHtml }: AboutSectionContentProps) {
   const t = useTranslations('nav');
   const stickyRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLDivElement>(null);
   const proseRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
 
   useGSAP(() => {
     const sticky = stickyRef.current;
-    const headline = headlineRef.current;
     const prose = proseRef.current;
     const arrow = arrowRef.current;
-    if (!sticky || !headline || !prose) return;
+    if (!sticky || !prose) return;
 
     const section = sticky.closest('section');
     if (!section) return;
-
-    gsap.set(headline, { clipPath: 'inset(0 100% 0 0)' });
-    gsap.to(headline, {
-      clipPath: 'inset(0 0% 0 0)',
-      duration: 1,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: section, start: 'top 75%', end: 'top 45%', scrub: 1.2 },
-    });
 
     gsap.set(prose, { clipPath: 'inset(100% 0 0 0)' });
     gsap.to(prose, {
@@ -96,15 +87,11 @@ export default function AboutSectionContent({ title, contentHtml }: AboutSection
       className="lg:col-span-7 lg:col-start-6 relative z-10 lg:sticky lg:top-[15vh] self-start"
     >
       <div className="bg-primary p-8 md:p-12 lg:p-16 lg:-ml-20 min-h-full flex flex-col justify-center">
-        <div
-          ref={headlineRef}
-          className="overflow-hidden will-change-[clip-path] mb-6"
-          style={{ clipPath: 'inset(0 100% 0 0)' }}
-        >
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-unbounded font-black text-primary-foreground leading-tight">
-            {title}
-          </h2>
-        </div>
+        <RevealHeading
+          as="h2"
+          text={title}
+          className="mb-6 text-3xl md:text-4xl lg:text-5xl font-unbounded font-black text-primary-foreground leading-tight"
+        />
         {contentHtml?.trim() && (
           <div
             ref={proseRef}

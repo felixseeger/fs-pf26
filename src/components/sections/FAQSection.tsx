@@ -4,6 +4,7 @@ import { useRef, useState, useCallback } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import TiltCard from '@/components/ui/TiltCard';
 import DotMatrixStatic from '@/components/DotMatrix/DotMatrixStatic';
+import RevealHeading from '@/components/ui/RevealHeading';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -45,7 +46,6 @@ export default function FAQSection({
   faqEmailCardDescription = 'Good website tells a story that will make users fully immerse themselves operating',
 }: FAQSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLDivElement>(null);
   const faqListRef = useRef<HTMLDivElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const playOpen = useSound('/sfx/menu-open.mp3');
@@ -63,27 +63,10 @@ export default function FAQSection({
 
   useGSAP(() => {
     const section = sectionRef.current;
-    const headline = headlineRef.current;
     const faqList = faqListRef.current;
     if (!section) return;
 
-    // 1. Headline mask-in (clip-path left to right)
-    if (headline) {
-      gsap.set(headline, { clipPath: 'inset(0 100% 0 0)' });
-      gsap.to(headline, {
-        clipPath: 'inset(0 0% 0 0)',
-        duration: 1,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 80%',
-          end: 'top 50%',
-          scrub: 1.2,
-        },
-      });
-    }
-
-    // 2. FAQ items stagger reveal (each card slides up + fades in)
+    // 1. FAQ items stagger reveal (each card slides up + fades in)
     if (faqList) {
       const cards = faqList.querySelectorAll<HTMLElement>('[data-faq-card]');
       gsap.set(cards, { opacity: 0, y: 32 });
@@ -102,7 +85,7 @@ export default function FAQSection({
       });
     }
 
-    // 3. Contact & Send Message cards - move in from Y with offset
+    // 2. Contact & Send Message cards - move in from Y with offset
     const contactCards = section.querySelectorAll<HTMLElement>('[data-contact-card]');
     contactCards.forEach((card, i) => {
       const yOffset = 48 + i * 24; // First card 48px, second 72px offset
@@ -130,15 +113,11 @@ export default function FAQSection({
           <span className="w-12 h-px bg-primary/60" />
           <span className="text-xs uppercase tracking-widest font-bold text-zinc-500">FAQ</span>
         </div>
-        <div
-          ref={headlineRef}
-          className="overflow-hidden will-change-[clip-path]"
-          style={{ clipPath: 'inset(0 100% 0 0)' }}
-        >
-          <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white break-words">
-            {faqTitle}
-          </h2>
-        </div>
+        <RevealHeading
+          as="h2"
+          text={faqTitle}
+          className="text-4xl md:text-5xl font-black text-black dark:text-white break-words"
+        />
       </header>
 
       <div ref={faqListRef} className="space-y-3">

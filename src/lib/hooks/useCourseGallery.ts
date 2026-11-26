@@ -41,19 +41,11 @@ export function useCourseGallery(
     setError(null);
 
     try {
-      // Filter out false/null values and normalize the data
-      const processedImages: Array<string | ACFImage> = gallery
-        .filter((item): item is ACFImage | number => item !== false && item !== null)
-        .map((item) => {
-          // If it's an ACFImage object, return as-is
-          if (typeof item === 'object' && item.url) {
-            return item as ACFImage;
-          }
-          // If it's a number (attachment ID), construct URL if needed
-          // Note: You may need to fetch this from WordPress if you have the ID
-          // For now, just store the ID and handle it separately
-          return item;
-        });
+      // Filter to valid ACFImage objects with URLs
+      const processedImages: Array<string | ACFImage> = gallery.filter(
+        (item): item is ACFImage =>
+          typeof item === 'object' && item !== null && 'url' in item && Boolean(item.url)
+      );
 
       setImages(processedImages);
       setIsLoading(false);

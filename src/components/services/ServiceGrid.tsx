@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import { WPServiceItem, ACFImage } from '@/types/wordpress';
 import TiltCard from '@/components/ui/TiltCard';
 
@@ -12,6 +13,8 @@ interface ServiceGridProps {
 }
 
 export default function ServiceGrid({ services }: ServiceGridProps) {
+    const t = useTranslations('common');
+
     if (!services || services.length === 0) {
         return (
             <div className="text-center py-20">
@@ -32,6 +35,7 @@ export default function ServiceGrid({ services }: ServiceGridProps) {
                         ? (servicesGallery as ACFImage).url 
                         : featuredImage?.source_url;
                     const iconImageUrl = getServiceIconUrl(service.slug, wpIconUrl);
+                    const isSvgIcon = Boolean(iconImageUrl && /\.svg($|\?)/i.test(iconImageUrl));
                     const iconImageAlt = servicesGallery && typeof servicesGallery === 'object' && 'alt' in servicesGallery
                         ? (servicesGallery as ACFImage).alt
                         : featuredImage?.alt_text;
@@ -45,13 +49,22 @@ export default function ServiceGrid({ services }: ServiceGridProps) {
                             {/* Image - Use services_gallery icon or fallback to featured image */}
                             {iconImageUrl ? (
                                 <Link href={`/services/${service.slug}`} className="featured-image-write-in relative w-full h-24 flex items-center justify-center p-4">
-                                    <Image
-                                        src={iconImageUrl}
-                                        alt={iconImageAlt || service.title.rendered}
-                                        fill
-                                        className="object-contain p-2 service-icon-blue transition-[filter] duration-300 group-hover:brightness-0 dark:group-hover:brightness-0"
-                                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                    />
+                                    {isSvgIcon ? (
+                                        <img
+                                            src={iconImageUrl}
+                                            alt={iconImageAlt || service.title.rendered}
+                                            className="max-h-full w-auto object-contain p-2 service-icon-blue transition-[filter] duration-300 group-hover:brightness-0 dark:group-hover:brightness-0"
+                                            loading="lazy"
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={iconImageUrl}
+                                            alt={iconImageAlt || service.title.rendered}
+                                            fill
+                                            className="object-contain p-2 service-icon-blue transition-[filter] duration-300 group-hover:brightness-0 dark:group-hover:brightness-0"
+                                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                        />
+                                    )}
                                 </Link>
                             ) : (
                                 <div className="w-full h-24 flex items-center justify-center">
@@ -98,7 +111,7 @@ export default function ServiceGrid({ services }: ServiceGridProps) {
                                     href={`/services/${service.slug}`}
                                     className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold transition-colors"
                                 >
-                                    Learn More
+                                    {t('learnMore')}
                                     <svg className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                     </svg>

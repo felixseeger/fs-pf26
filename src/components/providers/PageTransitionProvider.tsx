@@ -159,6 +159,7 @@ export function PageTransitionProvider({
       {/* SVG Stroke Transition Overlay */}
       <div
         aria-hidden
+        suppressHydrationWarning
         className="page-transition-svg"
       >
         <svg

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createPayPalOrder } from '@/lib/paypal';
+import { createPayPalOrder, signCheckoutPayload } from '@/lib/paypal';
 import { getCourseBySlug } from '@/lib/wordpress/course';
+import { getSiteUrl } from '@/lib/site-config';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SLUG_RE = /^[a-z0-9-]+$/i;
 
 export async function POST(request: NextRequest) {
   let body: { courseSlug?: string; email?: string };
@@ -10,11 +14,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const { courseSlug, email } = body;
+  const courseSlug = typeof body.courseSlug === 'string' ? body.courseSlug.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
 
-  if (!courseSlug || !email) {
+  if (!courseSlug || !SLUG_RE.test(courseSlug) || !email || !EMAIL_RE.test(email) || email.length > 254) {
     return NextResponse.json(
-      { error: 'courseSlug and email are required.' },
+      { error: 'A valid courseSlug and email are required.' },
       { status: 400 }
     );
   }
@@ -47,9 +52,28 @@ export async function POST(request: NextRequest) {
   // PayPal requires amount as a decimal string, e.g. "99.00"
   const amountValue = priceAmount.toFixed(2);
 
-  const origin = request.nextUrl.origin;
-  const returnUrl = `${origin}/api/checkout/capture?courseSlug=${encodeURIComponent(courseSlug)}&email=${encodeURIComponent(email)}&courseName=${encodeURIComponent(courseName)}&amount=${amountValue}&currency=${encodeURIComponent(currency)}`;
-  const cancelUrl = `${origin}/courses/signup?course=${encodeURIComponent(courseSlug)}&canceled=true`;
+  const origin =
+    process.env.NODE_ENV === 'production' ? getSiteUrl() : request.nextUrl.origin;
+
+  const sig = signCheckoutPayload({
+    courseSlug,
+    email,
+    courseName,
+    amount: amountValue,
+    currency,
+  });
+
+  const returnParams = new URLSearchParams({
+    courseSlug,
+    email,
+    courseName,
+    amount: amountValue,
+    currency,
+    sig,
+  });
+
+  const returnUrl = `${origin}/api/checkout/capture?${returnParams.toString()}`;
+  const cancelUrl = `${origin}/de/courses/signup?course=${encodeURIComponent(courseSlug)}&canceled=true`;
 
   try {
     const { approveUrl } = await createPayPalOrder({

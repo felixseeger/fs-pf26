@@ -37,6 +37,15 @@
     "**/*.mts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "taskbox",
+    "lead-finder-agent",
+    "fs26",
+    "ui",
+    "workspace",
+    "scripts",
+    "tests",
+    "out",
+    "src/components/tambo"
   ]
 }

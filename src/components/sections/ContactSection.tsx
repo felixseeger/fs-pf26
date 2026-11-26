@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { motion, AnimatePresence } from 'framer-motion';
+import RevealHeading from '@/components/ui/RevealHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,27 +33,11 @@ export default function ContactSection({
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const sectionRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
   const formCardRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     const section = sectionRef.current;
     if (!section) return;
-
-    if (headlineRef.current) {
-      gsap.set(headlineRef.current, { clipPath: 'inset(0 100% 0 0)' });
-      gsap.to(headlineRef.current, {
-        clipPath: 'inset(0 0% 0 0)',
-        duration: 1,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 80%',
-          end: 'top 50%',
-          scrub: 1.2,
-        },
-      });
-    }
 
     if (formCardRef.current) {
       gsap.set(formCardRef.current, { opacity: 0, y: 40 });
@@ -117,13 +102,11 @@ export default function ContactSection({
           <span className="w-2 h-2 rounded-full bg-primary" />
           <span className="text-xs uppercase tracking-widest font-bold text-zinc-500">Contact</span>
         </div>
-        <h2
-          ref={headlineRef}
-          className="text-4xl md:text-5xl font-unbounded font-black text-black dark:text-white mb-4 will-change-[clip-path]"
-          style={{ clipPath: 'inset(0 100% 0 0)' }}
-        >
-          {contact_title || "Let's Work Together"}
-        </h2>
+        <RevealHeading
+          as="h2"
+          text={contact_title || "Let's Work Together"}
+          className="mb-4 text-4xl md:text-5xl font-unbounded font-black text-black dark:text-white"
+        />
         {contact_content && (
           <p className="text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl">
             {contact_content.replace(/<[^>]*>/g, '')}

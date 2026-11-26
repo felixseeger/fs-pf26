@@ -1,14 +1,4 @@
-import { Geist, Geist_Mono, Unbounded, Poppins } from "next/font/google";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { Unbounded, Poppins } from "next/font/google";
 
 const unbounded = Unbounded({
   variable: "--font-unbounded",
@@ -28,7 +18,8 @@ const poppins = Poppins({
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      className={`${geistSans.variable} ${geistMono.variable} ${unbounded.variable} ${poppins.variable}`}
+      lang="de"
+      className={`${unbounded.variable} ${poppins.variable}`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>{children}</body>
