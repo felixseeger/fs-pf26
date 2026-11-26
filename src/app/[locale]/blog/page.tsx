@@ -18,23 +18,26 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
 
     const posts = await getPosts(perPage, 1, locale);
 
+    const isDe = locale === 'de';
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-background font-sans" suppressHydrationWarning>
-            <main className="max-w-6xl mx-auto px-6 py-20">
+            <div className="max-w-6xl mx-auto px-6 pt-36 pb-20">
                 <div className="mb-8">
                     <Breadcrumb items={getBreadcrumbItems('/blog')} />
                 </div>
                 <header className="max-w-2xl mb-16">
                     <RevealHeading
                         as="h1"
-                        text="Latest Insights."
+                        text={isDe ? 'Aktuelle Artikel.' : 'Latest Insights.'}
                         accent="last"
                         accentClassName="text-blue-600 dark:text-blue-500"
                         className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
                     />
                     <p className="text-xl text-zinc-600 dark:text-zinc-400">
-                        A collection of articles covering design systems, high-performance web development,
-                        and the evolution of digital products.
+                        {isDe
+                            ? 'Artikel über Design-Systeme, performante Webentwicklung und die Weiterentwicklung digitaler Produkte.'
+                            : 'A collection of articles covering design systems, high-performance web development, and the evolution of digital products.'}
                     </p>
                 </header>
 
@@ -45,7 +48,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                     currentPage={1}
                     paginationBaseUrl="/blog"
                 />
-            </main>
+            </div>
         </div>
     );
 }

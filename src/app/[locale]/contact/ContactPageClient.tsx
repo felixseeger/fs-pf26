@@ -210,11 +210,11 @@ export default function ContactPageClient({ contactData }: ContactPageClientProp
             ) : null}
 
             {/* ── Two-panel: Image | Form ──────────────────────── */}
-            <section ref={formSectionRef} className="pb-16">
-                <div className="max-w-6xl mx-auto px-6 lg:px-10">
+            <section ref={formSectionRef} className="pb-24">
+                <div className="max-w-6xl mx-auto px-0 sm:px-6 lg:px-10">
                     <div className="grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-2xl">
                         {/* Left — Map */}
-                        <div ref={imageRef} className="relative h-64 lg:h-auto min-h-100">
+                        <div ref={imageRef} className="relative h-64 lg:h-auto min-h-80 lg:min-h-100">
                             {(() => {
                                 const myLocation: Property = {
                                     id: 'my-location',
@@ -241,7 +241,7 @@ export default function ContactPageClient({ contactData }: ContactPageClientProp
                         </div>
 
                         {/* Right — Form */}
-                        <div ref={formPanelRef} className="bg-[#d4e542] p-8 lg:p-12">
+                        <div ref={formPanelRef} className="bg-[#d4e542] p-5 sm:p-8 lg:p-12">
                             {headingLines.length > 0 && (
                                 <RevealHeading
                                     as="h2"

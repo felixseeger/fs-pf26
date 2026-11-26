@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const FALLBACK_COPY: Record<string, { headline: string; subheadline: string; lead: string; accent: string }> = {
     de: {
         headline: 'Meine Leistungen.',
-        subheadline: 'Umfassende digitale Loesungen, zugeschnitten auf deine Ziele. Von der Konzeption bis zur Umsetzung liefere ich hochwertige Arbeit mit messbaren Ergebnissen.',
+        subheadline: 'Umfassende digitale Lösungen, zugeschnitten auf deine Ziele. Von der Konzeption bis zur Umsetzung liefere ich hochwertige Arbeit mit messbaren Ergebnissen.',
         lead: 'Meine ',
         accent: 'Leistungen.',
     },
@@ -53,7 +53,7 @@ export default async function ServicesPage({
     return (
         <div className="min-h-screen bg-white dark:bg-background relative overflow-hidden" suppressHydrationWarning>
             <DotMatrixStatic color="#3b82f6" dotSize={2} spacing={20} opacity={0.18} className="absolute inset-0 -z-10" />
-            <main className="max-w-6xl mx-auto px-6 pt-36 pb-20 relative">
+            <div className="max-w-6xl mx-auto px-6 pt-36 pb-20 relative">
                 <div className="mb-8">
                     <Breadcrumb items={getBreadcrumbItems('/services')} />
                 </div>
@@ -129,7 +129,7 @@ export default async function ServicesPage({
                         )}
                     </section>
                 )}
-            </main>
+            </div>
         </div>
     );
 }

@@ -50,7 +50,7 @@ export default function CookieSettingsButton({ variant = 'floating', className =
   return (
     <button
       onClick={openSettings}
-      className={`fixed bottom-6 left-6 lg:bottom-10 lg:left-10 z-9998 w-12 h-12 lg:w-14 lg:h-14 flex items-center justify-center bg-background/90 backdrop-blur-md border border-border rounded-full shadow-lg hover:bg-muted transition-all hover:scale-110 ${className}`}
+      className={`fixed bottom-4 left-4 md:bottom-6 md:left-6 lg:bottom-10 lg:left-10 z-40 w-10 h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 flex items-center justify-center bg-background/90 backdrop-blur-md border border-border rounded-full shadow-lg hover:bg-muted transition-all hover:scale-110 ${className}`}
       aria-label="Open cookie settings"
       title="Cookie Settings"
     >

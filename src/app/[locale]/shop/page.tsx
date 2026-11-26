@@ -9,12 +9,14 @@ import RevealHeading from '@/components/ui/RevealHeading';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Shop | Felix Seeger',
+  title: 'Shop',
   description: 'Physical products, digital downloads, and services — available directly via the shop.',
   alternates: { canonical: getCanonicalUrl('/shop') },
 };
 
-export default async function ShopPage() {
+export default async function ShopPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const isDe = locale === 'de';
   let products: Awaited<ReturnType<typeof getProducts>> = [];
   let categories: Awaited<ReturnType<typeof getProductCategories>> = [];
 
@@ -31,11 +33,11 @@ export default async function ShopPage() {
     <div className="min-h-screen bg-white dark:bg-background" suppressHydrationWarning>
       <section className="relative min-h-screen overflow-hidden">
         <DotMatrixStatic color="#61dafb" dotSize={2} spacing={20} opacity={0.35} className="-z-10" />
-        <main className="relative max-w-6xl mx-auto px-6 pt-36 pb-20 z-0">
+        <div className="relative max-w-6xl mx-auto px-6 pt-36 pb-20 z-0">
           <div className="mb-8">
             <Breadcrumb
               items={[
-                { name: 'Home', path: '/' },
+                { name: isDe ? 'Startseite' : 'Home', path: '/' },
                 { name: 'Shop', path: '/shop' },
               ]}
             />
@@ -47,12 +49,14 @@ export default async function ShopPage() {
               className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
             />
             <p className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Digital downloads, physical products, and services — ready to order.
+              {isDe
+                ? 'Digitale Downloads, physische Produkte und Leistungen — direkt bestellbar.'
+                : 'Digital downloads, physical products, and services — ready to order.'}
             </p>
           </header>
 
           <ShopGrid products={products} categories={categories} />
-        </main>
+        </div>
       </section>
     </div>
   );

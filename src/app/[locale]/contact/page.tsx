@@ -98,16 +98,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         return {
             title: isDe ? 'Kontakt' : 'Contact',
             description: isDe
-                ? 'Nimm Kontakt auf fuer Projektanfragen, Angebote und Zusammenarbeit. Felix Seeger - Duesseldorf. Kontaktformular und Kontaktdaten.'
-                : 'Get in touch for project inquiries, quotes, and collaboration. Felix Seeger - Duesseldorf. Contact form and details.',
+                ? 'Nimm Kontakt auf für Projektanfragen, Angebote und Zusammenarbeit. Felix Seeger – Düsseldorf. Kontaktformular und Kontaktdaten.'
+                : 'Get in touch for project inquiries, quotes, and collaboration. Felix Seeger – Düsseldorf. Contact form and details.',
             alternates: { canonical: getCanonicalUrl('/contact') },
         };
     }
     return {
         title: getLocalizedContactTitle(locale, page.title.rendered),
         description: isDe
-            ? 'Nimm Kontakt auf fuer Projektanfragen, Angebote und Zusammenarbeit. Felix Seeger - Duesseldorf. Kontaktformular und Kontaktdaten.'
-            : 'Get in touch for project inquiries, quotes, and collaboration. Felix Seeger - Duesseldorf. Contact form and details.',
+            ? 'Nimm Kontakt auf für Projektanfragen, Angebote und Zusammenarbeit. Felix Seeger – Düsseldorf. Kontaktformular und Kontaktdaten.'
+            : 'Get in touch for project inquiries, quotes, and collaboration. Felix Seeger – Düsseldorf. Contact form and details.',
         alternates: { canonical: getCanonicalUrl('/contact') },
     };
 }

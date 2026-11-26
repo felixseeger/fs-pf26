@@ -410,18 +410,9 @@ export default function Header({
             </div>
           </div>
 
-          {/* Bottom bar: Language + Theme */}
+          {/* Bottom bar: Language (theme toggle is already in the top mobile bar) */}
           <div className="flex items-center justify-between px-6 sm:px-10 py-5 border-t border-white/10 shrink-0">
             <LanguageSwitcher locale={locale} />
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-              aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {resolvedTheme === 'dark'
-                ? <Sun size={18} className="text-white" aria-hidden />
-                : <Moon size={18} className="text-white" aria-hidden />}
-            </button>
           </div>
         </div>
       </div>
@@ -507,7 +498,8 @@ export default function Header({
                   {renderNavLinks(2, 5)}
                 </div>
 
-                <div ref={secondaryActionsRef} className="hidden lg:flex absolute right-10 top-1/2 -translate-y-1/2 items-center gap-6">
+                <div ref={secondaryActionsRef} className="hidden lg:flex absolute right-10 top-1/2 -translate-y-1/2 items-center gap-4 pointer-events-auto">
+                  <LanguageSwitcher locale={locale} />
                   <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-muted transition-colors pointer-events-auto bg-white/10 backdrop-blur-md" aria-label={resolvedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
                     {resolvedTheme === 'dark' ? <Sun size={20} className="text-foreground" aria-hidden /> : <Moon size={20} className="text-foreground" aria-hidden />}
                   </button>

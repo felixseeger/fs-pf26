@@ -20,28 +20,31 @@ export default async function PortfolioPage({
     const { locale } = await params;
     const items = await getPortfolioItems(100, 1, locale).catch(() => []);
 
+    const isDe = locale === 'de';
+
     return (
         <div className="min-h-screen bg-white dark:bg-background" suppressHydrationWarning>
-            <main className="max-w-6xl mx-auto px-6 pt-36 pb-20">
+            <div className="max-w-6xl mx-auto px-6 pt-36 pb-20">
                 <div className="mb-8">
                     <Breadcrumb items={getBreadcrumbItems('/portfolio')} />
                 </div>
                 <header className="max-w-3xl mb-16">
                     <RevealHeading
                         as="h1"
-                        text="Selected Works."
+                        text={isDe ? 'Ausgewählte Projekte.' : 'Selected Works.'}
                         accent="last"
                         accentClassName="text-blue-600 dark:text-blue-500"
                         className="text-5xl md:text-7xl font-black text-zinc-900 dark:text-white mb-6 leading-tight"
                     />
                     <p className="text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                        Exploring the intersection of design, technology, and user experience.
-                        A curation of projects ranging from brand identities to complex web applications.
+                        {isDe
+                            ? 'An der Schnittstelle von Design, Technologie und User Experience — von Markenidentitäten bis zu komplexen Web-Applikationen.'
+                            : 'Exploring the intersection of design, technology, and user experience. A curation of projects ranging from brand identities to complex web applications.'}
                     </p>
                 </header>
 
                 <PortfolioGridFightForSpace items={items} />
-            </main>
+            </div>
         </div>
     );
 }

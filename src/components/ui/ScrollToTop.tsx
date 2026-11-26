@@ -42,7 +42,7 @@ export default function ScrollToTop({
           exit={{ opacity: 0, scale: 0.8, y: 20 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
           onClick={scrollToTop}
-          className={`fixed bottom-6 right-6 lg:bottom-10 lg:right-10 z-50 w-12 h-12 lg:w-14 lg:h-14 rounded-full glass flex items-center justify-center hover:bg-primary hover:text-black transition-colors duration-300 group ${className}`}
+          className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 lg:bottom-10 lg:right-10 z-40 w-10 h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 rounded-full glass flex items-center justify-center hover:bg-primary hover:text-black transition-colors duration-300 group ${className}`}
           aria-label="Scroll to top"
         >
           <ArrowUp className="w-5 h-5 lg:w-6 lg:h-6 text-zinc-900 dark:text-white group-hover:text-black transition-transform group-hover:-translate-y-1" />

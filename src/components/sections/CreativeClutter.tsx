@@ -38,7 +38,6 @@ const ITEMS: ClutterItem[] = [
   { id: 'folder', src: '/img/about-clutter/folder.png', size: 150 },
   { id: 'lighter', src: '/img/about-clutter/lighter.png', size: 225 },
   { id: 'macmini', src: '/img/about-clutter/macmini.png', size: 250 },
-  { id: 'paper', src: '/img/about-clutter/paper.png', size: 375 },
   { id: 'passport', src: '/img/about-clutter/passport.png', size: 250 },
   { id: 'portrait', src: '/img/about-clutter/portrait.png', size: 375 },
 ];

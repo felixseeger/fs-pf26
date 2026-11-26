@@ -48,10 +48,10 @@ function getInternalHostnames(): string[] {
 
 /**
  * Polylang language prefix pattern.
- * With next-intl's `as-needed` strategy the DEFAULT locale (de) has no prefix,
- * so we strip /de/ from WordPress URLs but KEEP /en/ so the English path stays.
+ * Strip both /de/ and /en/ prefixes from WordPress URLs so next-intl's <Link>
+ * applies the active locale cleanly without double-prefixing (e.g. /de/en/privacy-policy).
  */
-const WP_DEFAULT_LANG_PREFIX = /^\/de\//i;
+const WP_LANG_PREFIX = /^\/(?:de|en)\//i;
 
 /**
  * Map WordPress page slugs (often in German) to the corresponding Next.js frontend paths.
@@ -89,7 +89,7 @@ export function toFrontendHref(url: string): { href: string; external: boolean }
   }
   const trimmed = url.trim();
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
-    const cleaned = trimmed.replace(WP_DEFAULT_LANG_PREFIX, '/');
+    const cleaned = trimmed.replace(WP_LANG_PREFIX, '/');
     return { href: cleaned, external: false };
   }
   try {
@@ -97,7 +97,7 @@ export function toFrontendHref(url: string): { href: string; external: boolean }
     const internalHostnames = getInternalHostnames();
     const hostname = u.hostname.toLowerCase();
     if (internalHostnames.includes(hostname)) {
-      const rawPath = (u.pathname || '/').replace(WP_DEFAULT_LANG_PREFIX, '/');
+      const rawPath = (u.pathname || '/').replace(WP_LANG_PREFIX, '/');
       // Normalise WP backend slugs (e.g. /ueber-mich/) to frontend routes (e.g. /about)
       const slug = rawPath.replace(/^\/|\/$/g, '').toLowerCase(); // strip slashes
       const mapped = WP_SLUG_TO_FRONTEND[slug];
