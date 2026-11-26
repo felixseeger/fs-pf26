@@ -346,26 +346,24 @@ export default function HomepageHero({
               <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
             </button>
 
-            {/* Mobile Arrow Navigation - Bottom Left (never overlaps headline) */}
-            <div className="flex md:hidden absolute bottom-6 left-6 items-center gap-2 z-20">
-              <button
-                onClick={scrollPrev}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md text-white border border-white/20"
-                aria-label="Previous slide"
-              >
-                <ArrowLeft size={18} />
-              </button>
-              <button
-                onClick={scrollNext}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md text-white border border-white/20"
-                aria-label="Next slide"
-              >
-                <ArrowRight size={18} />
-              </button>
-            </div>
-
-            {/* Bottom Controls (Dots + Counter) */}
-            <div className="absolute bottom-6 right-6 lg:right-12 flex items-center gap-6 z-20">
+            {/* Bottom Controls (Mobile Arrows + Desktop Dots + Counter) */}
+            <div className="absolute bottom-6 right-6 lg:right-12 flex items-center gap-4 lg:gap-6 z-20">
+              <div className="flex md:hidden items-center gap-2">
+                <button
+                  onClick={scrollPrev}
+                  className="w-10 h-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md text-white border border-white/20"
+                  aria-label="Previous slide"
+                >
+                  <ArrowLeft size={18} />
+                </button>
+                <button
+                  onClick={scrollNext}
+                  className="w-10 h-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md text-white border border-white/20"
+                  aria-label="Next slide"
+                >
+                  <ArrowRight size={18} />
+                </button>
+              </div>
               <div className="hidden xl:flex gap-2">
                 {Array.from({ length: slideCount }).map((_, index) => (
                   <button

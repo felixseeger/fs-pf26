@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
-import gsap from 'gsap';
 
 import type { WPPortfolioItem, WPCategory } from '@/types/wordpress';
 import { extractImagesFromContent } from '@/lib/wordpress/content-utils';
@@ -20,7 +19,7 @@ interface PortfolioGridFightForSpaceProps {
 }
 
 const PROJECTS_PER_ROW = 9;
-const TOTAL_ROWS = 10;
+const TOTAL_ROWS = 4;
 
 interface FightForSpaceProject {
   id: number;
@@ -99,7 +98,9 @@ export default function PortfolioGridFightForSpace({
       sectionPadding * 2
     }px`;
 
+    let rafId = 0;
     function onScrollUpdate() {
+      rafId = 0;
       const scrollY = window.scrollY;
       const viewportHeight = window.innerHeight;
 
@@ -114,9 +115,10 @@ export default function PortfolioGridFightForSpace({
 
         const scrollStart = rowTop - viewportHeight;
         const scrollEnd = rowBottom;
+        const denom = scrollEnd - scrollStart;
 
-        let progress = (scrollY - scrollStart) / (scrollEnd - scrollStart);
-        progress = Math.max(0, Math.min(1, progress));
+        const rawProgress = denom > 0 ? (scrollY - scrollStart) / denom : 0;
+        const progress = Math.max(0, Math.min(1, rawProgress));
 
         row.style.width = `${
           rowStartWidth.current +
@@ -125,12 +127,20 @@ export default function PortfolioGridFightForSpace({
       });
     }
 
-    gsap.ticker.add(onScrollUpdate);
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(onScrollUpdate);
+      }
+    };
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
 
     let resizeTimeout: ReturnType<typeof setTimeout>;
     const handleResize = () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
+        if (!section.isConnected || !firstRow.isConnected) return;
         const isNowMobile = window.innerWidth < 1000;
         rowStartWidth.current = isNowMobile ? 250 : 125;
         rowEndWidth.current = isNowMobile ? 750 : 500;
@@ -144,13 +154,15 @@ export default function PortfolioGridFightForSpace({
           sectionGap * (rows.length - 1) +
           sectionPadding * 2
         }px`;
+        scheduleUpdate();
       }, 100);
     };
 
     window.addEventListener('resize', handleResize);
     return () => {
-      gsap.ticker.remove(onScrollUpdate);
+      window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', handleResize);
+      if (rafId) cancelAnimationFrame(rafId);
       clearTimeout(resizeTimeout);
     };
   }, [projects.length]);
@@ -219,8 +231,9 @@ export default function PortfolioGridFightForSpace({
                       src={project.img}
                       alt={project.alt}
                       fill
-                      sizes="(max-width: 1000px) 84vw, 56vw"
-                      quality={85}
+                      loading="lazy"
+                      sizes="(max-width: 1000px) 40vw, 22vw"
+                      quality={75}
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   )}

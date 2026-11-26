@@ -363,18 +363,19 @@ body.maintenance-page footer:not(main footer) {
   stroke-dasharray: 99999;
 }
 
-/* Skeleton loading: texture backgrounds */
+/* Skeleton loading: subtle CSS dot texture (zero network requests) */
 .skeleton-bg {
   background-color: rgb(228 228 231);
-  background-image: url('/2x2_w.png');
-  background-repeat: repeat;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  background-size: 4px 4px;
 }
 
 .dark .skeleton-bg,
 html.dark .skeleton-bg,
 [data-theme='dark'] .skeleton-bg {
   background-color: rgb(39 39 42);
-  background-image: url('/2x2.png');
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 4px 4px;
 }
 
 /* Skeleton loading: shimmer animation */
