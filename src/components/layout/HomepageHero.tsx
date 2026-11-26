@@ -134,10 +134,10 @@ export default function HomepageHero({
   return (
     <section
       id="hero"
-      className="relative w-full h-[115vh] overflow-visible bg-background"
+      className="relative w-full h-screen overflow-hidden bg-zinc-950"
     >
-      {/* Stick the slideshow to the viewport */}
-      <div className="sticky top-0 left-0 w-full h-screen overflow-hidden">
+      {/* Hero viewport */}
+      <div className="relative w-full h-screen overflow-hidden">
         {/* DotMatrix animated reveal - reveals after loading state completes */}
         <div className="absolute inset-0 z-[2] pointer-events-none">
           {showContent && (
@@ -183,8 +183,8 @@ export default function HomepageHero({
                           sizes="100vw"
                         />
                       )}
-                      <div className="absolute inset-0 z-1 bg-background/40" />
-                      <div className="absolute inset-0 z-1 bg-gradient-to-t from-black via-transparent to-transparent opacity-90" />
+                      <div className="absolute inset-0 z-1 bg-black/55" />
+                      <div className="absolute inset-0 z-1 bg-gradient-to-t from-black/90 via-black/45 to-black/30" />
                       <div className="absolute inset-0 z-1 bg-[radial-gradient(circle_at_20%_80%,rgba(233,255,19,0.08),transparent_70%)] opacity-60" />
                     </div>
                   </div>
@@ -212,42 +212,42 @@ export default function HomepageHero({
                 return (
                   <motion.div
                     key="hero-content-slide-0"
-                    className="max-w-5xl pointer-events-auto pt-32 md:pt-40 lg:pt-48 px-6 md:px-12 lg:pl-20"
+                    className="w-full max-w-4xl pointer-events-auto pt-24 pb-28 px-6 md:px-20 lg:px-24"
                     initial={{ opacity: 0, x: -40 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 40 }}
-                    transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: -39 }}
-                      transition={{ delay: 0.5, duration: 0.6 }}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.25, duration: 0.5 }}
                     >
-                      <span className="inline-block max-w-xs truncate px-4 py-1.5 md:px-5 md:py-2 mb-6 md:mb-8 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full">
+                      <span className="inline-block max-w-xs truncate px-4 py-1.5 md:px-5 md:py-2 mb-5 md:mb-6 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-black/40 backdrop-blur-md border border-white/25 text-white rounded-full">
                         {badge}
                       </span>
                       <RevealHeading
                         as="h2"
                         text={stripHtml(title)}
-                        className="text-5xl md:text-6xl lg:text-[10rem] font-unbounded font-black leading-[0.85] md:leading-[0.8] text-white mb-6 md:mb-10 drop-shadow-2xl uppercase italic tracking-tighter"
+                        className="text-[clamp(2rem,5.5vw,5.5rem)] font-unbounded font-black leading-[0.95] text-white mb-5 md:mb-8 drop-shadow-2xl uppercase italic tracking-tight break-words hyphens-auto"
                       />
                       {subtitle && (
                         <div
-                          className="text-base md:text-lg lg:text-2xl text-zinc-300 max-w-2xl font-medium leading-relaxed mb-8 md:mb-12 line-clamp-3 drop-shadow-lg font-poppins"
+                          className="text-sm sm:text-base md:text-lg lg:text-xl text-zinc-200 max-w-2xl font-medium leading-relaxed mb-6 md:mb-10 line-clamp-3 drop-shadow-lg font-poppins"
                           dangerouslySetInnerHTML={{ __html: sanitizeHtml(subtitle) }}
                         />
                       )}
-                      <div className="flex flex-wrap gap-4 md:gap-6">
+                      <div className="flex flex-wrap gap-3 md:gap-5">
                         <Link
                           href={ctaHref}
-                          className="group relative px-8 py-4 md:px-10 md:py-5 lg:px-12 lg:py-6 bg-primary text-primary-foreground font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:scale-105 transition-all duration-300 rounded-full"
+                          className="group relative px-7 py-3.5 md:px-10 md:py-4 bg-primary text-primary-foreground font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:scale-105 transition-all duration-300 rounded-full"
                         >
                           {ctaLabel}
                         </Link>
-                        {hasPortfolioSlides && (
+                        {hasPortfolioSlides && ctaHref !== '/portfolio' && (
                           <Link
                             href="/portfolio"
-                            className="px-8 py-4 md:px-10 md:py-5 lg:px-12 lg:py-6 border border-white/20 text-white font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:bg-white/10 transition-all duration-300 rounded-full backdrop-blur-md"
+                            className="px-7 py-3.5 md:px-10 md:py-4 border border-white/30 bg-black/30 text-white font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:bg-white/15 transition-all duration-300 rounded-full backdrop-blur-md"
                           >
                             Explore All
                           </Link>
@@ -263,67 +263,59 @@ export default function HomepageHero({
               const item = hasPortfolioSlides ? items[portfolioIndex] : null;
               if (!item) return null;
 
-              const positionVariants = [
-                'pt-32 md:pt-40 lg:pt-48 px-6 md:px-12 lg:pl-20',
-                'pt-24 md:pt-32 lg:pt-36 px-6 md:px-16 lg:pl-32',
-                'pt-36 md:pt-44 lg:pt-52 px-6 md:px-10 lg:pl-16',
-                'pt-28 md:pt-36 lg:pt-40 px-6 md:px-20 lg:pl-40',
-                'pt-32 md:pt-40 lg:pt-44 px-6 md:px-14 lg:pl-24',
-              ];
-              const positionClass = positionVariants[portfolioIndex % positionVariants.length];
               const categories = item._embedded?.['wp:term']?.[0] || [];
 
               return (
                 <motion.div
                   key={`hero-content-${item.id}`}
-                  className={`max-w-5xl pointer-events-auto ${positionClass}`}
+                  className="w-full max-w-4xl pointer-events-auto pt-24 pb-28 px-6 md:px-20 lg:px-24"
                   initial={{ opacity: 0, x: -40 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 40 }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: -39 }}
-                    transition={{ delay: 0.5, duration: 0.6 }}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.25, duration: 0.5 }}
                   >
                     {categories.length > 0 ? (
-                      <div className="flex flex-wrap gap-2 mb-6 md:mb-8">
+                      <div className="flex flex-wrap gap-2 mb-5 md:mb-6">
                         {categories.map((cat) => (
                           <span
                             key={cat.id}
-                            className="inline-block px-4 py-1.5 md:px-5 md:py-2 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full"
+                            className="inline-block px-4 py-1.5 md:px-5 md:py-2 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-black/40 backdrop-blur-md border border-white/25 text-white rounded-full"
                           >
                             {cat.name}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <span className="inline-block px-4 py-1.5 md:px-5 md:py-2 mb-6 md:mb-8 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full">
+                      <span className="inline-block px-4 py-1.5 md:px-5 md:py-2 mb-5 md:mb-6 text-[9px] md:text-[10px] font-black tracking-[0.3em] uppercase bg-black/40 backdrop-blur-md border border-white/25 text-white rounded-full">
                         Portfolio
                       </span>
                     )}
                     <RevealHeading
                       as="h2"
                       text={stripHtml(item.title.rendered)}
-                      className="text-5xl md:text-6xl lg:text-[10rem] font-unbounded font-black leading-[0.85] md:leading-[0.8] text-white mb-6 md:mb-10 drop-shadow-2xl uppercase italic tracking-tighter"
+                      className="text-[clamp(2rem,5.5vw,5.5rem)] font-unbounded font-black leading-[0.95] text-white mb-5 md:mb-8 drop-shadow-2xl uppercase italic tracking-tight break-words hyphens-auto"
                     />
                     {item.excerpt?.rendered && (
                       <div
-                        className="text-base md:text-lg lg:text-2xl text-zinc-300 max-w-2xl font-medium leading-relaxed mb-8 md:mb-12 line-clamp-3 drop-shadow-lg font-poppins"
+                        className="text-sm sm:text-base md:text-lg lg:text-xl text-zinc-200 max-w-2xl font-medium leading-relaxed mb-6 md:mb-10 line-clamp-3 drop-shadow-lg font-poppins"
                         dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.excerpt.rendered) }}
                       />
                     )}
-                    <div className="flex flex-wrap gap-4 md:gap-6">
+                    <div className="flex flex-wrap gap-3 md:gap-5">
                       <Link
                         href={`/portfolio/${item.slug}`}
-                        className="group relative px-8 py-4 md:px-10 md:py-5 lg:px-12 lg:py-6 bg-primary text-primary-foreground font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:scale-105 transition-all duration-300 rounded-full"
+                        className="group relative px-7 py-3.5 md:px-10 md:py-4 bg-primary text-primary-foreground font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:scale-105 transition-all duration-300 rounded-full"
                       >
                         View Case Study
                       </Link>
                       <Link
                         href="/portfolio"
-                        className="px-8 py-4 md:px-10 md:py-5 lg:px-12 lg:py-6 border border-white/20 text-white font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:bg-white/10 transition-all duration-300 rounded-full backdrop-blur-md"
+                        className="px-7 py-3.5 md:px-10 md:py-4 border border-white/30 bg-black/30 text-white font-unbounded font-black text-[10px] md:text-xs tracking-widest uppercase hover:bg-white/15 transition-all duration-300 rounded-full backdrop-blur-md"
                       >
                         Explore All
                       </Link>
@@ -338,39 +330,57 @@ export default function HomepageHero({
         {/* Slide Navigation — when more than one slide */}
         {slideCount > 1 && (
           <>
-            {/* Arrow Navigation - Absolute Sides */}
+            {/* Desktop Arrow Navigation - Absolute Sides */}
             <button
               onClick={scrollPrev}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 backdrop-blur-md text-white transition-all duration-300 border border-white/10 z-20 group"
+              className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 items-center justify-center rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white transition-all duration-300 border border-white/20 z-20 group"
               aria-label="Previous slide"
             >
-              <ArrowLeft size={24} className="group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
             </button>
             <button
               onClick={scrollNext}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 backdrop-blur-md text-white transition-all duration-300 border border-white/10 z-20 group"
+              className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 items-center justify-center rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white transition-all duration-300 border border-white/20 z-20 group"
               aria-label="Next slide"
             >
-              <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
+              <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
             </button>
 
+            {/* Mobile Arrow Navigation - Bottom Left (never overlaps headline) */}
+            <div className="flex md:hidden absolute bottom-6 left-6 items-center gap-2 z-20">
+              <button
+                onClick={scrollPrev}
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md text-white border border-white/20"
+                aria-label="Previous slide"
+              >
+                <ArrowLeft size={18} />
+              </button>
+              <button
+                onClick={scrollNext}
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md text-white border border-white/20"
+                aria-label="Next slide"
+              >
+                <ArrowRight size={18} />
+              </button>
+            </div>
+
             {/* Bottom Controls (Dots + Counter) */}
-            <div className="absolute bottom-16 right-6 lg:right-16 flex items-center gap-10 z-20">
-              <div className="hidden lg:flex gap-4">
+            <div className="absolute bottom-6 right-6 lg:right-12 flex items-center gap-6 z-20">
+              <div className="hidden xl:flex gap-2">
                 {Array.from({ length: slideCount }).map((_, index) => (
                   <button
                     key={`nav-dot-${index}`}
                     onClick={() => scrollTo(index)}
-                    className={`h-1.5 transition-all duration-700 rounded-full shadow-sm ${selectedIndex === index ? 'w-24 bg-primary' : 'w-10 bg-white/10 hover:bg-white/30'
+                    className={`h-1.5 transition-all duration-500 rounded-full shadow-sm ${selectedIndex === index ? 'w-10 bg-primary' : 'w-3 bg-white/25 hover:bg-white/50'
                       }`}
                     aria-label={`Go to slide ${index + 1}`}
                   />
                 ))}
               </div>
-              <div className="text-white font-unbounded text-xl font-black tabular-nums tracking-tighter flex items-baseline gap-1">
-                <span className="text-primary text-2xl">{String(selectedIndex + 1).padStart(2, '0')}</span>
-                <span className="opacity-20 text-sm">/</span>
-                <span className="opacity-40 text-sm">{String(slideCount).padStart(2, '0')}</span>
+              <div className="text-white font-unbounded text-lg font-black tabular-nums tracking-tighter flex items-baseline gap-1">
+                <span className="text-primary text-xl">{String(selectedIndex + 1).padStart(2, '0')}</span>
+                <span className="opacity-30 text-xs">/</span>
+                <span className="opacity-50 text-xs">{String(slideCount).padStart(2, '0')}</span>
               </div>
             </div>
           </>
@@ -378,36 +388,37 @@ export default function HomepageHero({
 
       </div>
 
-      {/* Scroll Hint - Fixed to viewport bottom, outside sticky container */}
+      {/* Scroll Hint - Bottom center of Hero, clear of dots/counter */}
       <AnimatePresence>
         {showScrollHint && (
           <motion.button
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
+            exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
             onClick={() => {
               setShowScrollHint(false);
-              // Scroll to the about section, triggering the SVG transition
-              const aboutSection = document.getElementById('about');
-              if (aboutSection) {
-                aboutSection.scrollIntoView({ behavior: 'smooth' });
+              const nextSection = document.getElementById('about') || document.getElementById('portfolio') || document.getElementById('services');
+              if (nextSection) {
+                nextSection.scrollIntoView({ behavior: 'smooth' });
+              } else {
+                window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
               }
             }}
-            className="fixed left-1/2 -translate-x-1/2 bottom-12 hidden lg:flex flex-col items-center gap-3 z-[9999] cursor-pointer group"
-            aria-label="Scroll to about section"
+            className="absolute left-1/2 -translate-x-1/2 bottom-6 hidden lg:flex flex-col items-center gap-2 z-20 cursor-pointer group"
+            aria-label="Scroll to explore"
           >
-            <span className="text-white/50 group-hover:text-white/80 text-[10px] font-black tracking-[0.6em] uppercase transition-colors duration-300">
+            <span className="text-white/70 group-hover:text-white text-[10px] font-black tracking-[0.4em] uppercase transition-colors duration-300">
               {scrollHintText || 'Scroll to explore'}
             </span>
             <motion.span
-              animate={{ y: [0, 8, 0] }}
+              animate={{ y: [0, 6, 0] }}
               transition={{
                 y: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }
               }}
-              className="text-white/50 group-hover:text-white/80 transition-colors duration-300"
+              className="text-white/70 group-hover:text-white transition-colors duration-300"
             >
-              <ChevronDown size={24} strokeWidth={1.5} />
+              <ChevronDown size={20} strokeWidth={1.5} />
             </motion.span>
           </motion.button>
         )}
