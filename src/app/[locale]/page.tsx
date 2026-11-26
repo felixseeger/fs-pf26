@@ -91,7 +91,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         scrollHintText={acf?.hero_start_text}
       />
 
-      <div className="relative pb-24 overflow-hidden" role="region" aria-label="Homepage content" suppressHydrationWarning>
+      <div className="relative pb-24 overflow-x-clip" role="region" aria-label="Homepage content" suppressHydrationWarning>
         {/* About Section - from WordPress ACF */}
         {acf?.about_content && (
           <section id="about" className="mb-24 py-16 relative overflow-hidden" style={{ isolation: 'isolate' }} suppressHydrationWarning>

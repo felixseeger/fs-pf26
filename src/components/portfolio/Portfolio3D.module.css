@@ -65,9 +65,15 @@
   height: clamp(24rem, 56vw, 40rem);
   border-radius: 1rem;
   overflow: hidden;
+  overscroll-behavior: contain;
   perspective: 1000px;
   background: radial-gradient(circle at center, rgba(39, 39, 42, 0.45) 0%, rgba(0, 0, 0, 0.95) 75%);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 200ms ease;
+}
+
+.spotlight:hover {
+  border-color: rgba(190, 242, 100, 0.35);
 }
 
 .tunnel {

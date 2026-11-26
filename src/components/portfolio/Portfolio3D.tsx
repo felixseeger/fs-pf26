@@ -2,14 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from '@/i18n/navigation';
 import { WPPortfolioItem } from '@/types/wordpress';
 import PortfolioCategoryFilter from '@/components/portfolio/PortfolioCategoryFilter';
 import { getCategoriesFromPortfolioItems, filterPortfolioItemsByCategory } from '@/lib/portfolio-utils';
 import styles from './Portfolio3D.module.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 type Portfolio3DProps = {
   items: WPPortfolioItem[];
@@ -38,7 +35,7 @@ const CONFIG = {
 
 export default function Portfolio3D({ items, maxItems = 12 }: Portfolio3DProps) {
   const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const spotlightRef = useRef<HTMLDivElement | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
   const categories = useMemo(() => getCategoriesFromPortfolioItems(items), [items]);
@@ -89,13 +86,15 @@ export default function Portfolio3D({ items, maxItems = 12 }: Portfolio3DProps) 
   }, [contentLayerCount, totalLayerCount, tunnelItems]);
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || tunnelItems.length === 0) return;
+    const spotlight = spotlightRef.current;
+    if (!spotlight || tunnelItems.length === 0) return;
     // CSS hides the spotlight on mobile; the snap rail handles that breakpoint
     if (window.matchMedia('(max-width: 767px)').matches) return;
 
     const layers = layerRefs.current;
     const state = { scroll: initialScroll };
+    let targetScroll = initialScroll;
+    let activeTween: gsap.core.Tween | null = null;
 
     const calculateOverlay = (z: number) => {
       if (z > exitPoint) return 1;
@@ -128,32 +127,37 @@ export default function Portfolio3D({ items, maxItems = 12 }: Portfolio3DProps) 
 
     renderTunnel();
 
-    // Page scroll is the only scroll input. The previous wheel/touch handlers drove
-    // the tunnel while the page scrolled underneath, so both moved at once and the
-    // section felt like it was fighting the user. Scrub the tunnel from the page's
-    // own scroll instead and let the page scroll normally.
-    const tween = gsap.to(state, {
-      scroll: initialScroll + CONFIG.layerGap * CONFIG.scrollTravelLayers,
-      ease: 'none',
-      onUpdate: renderTunnel,
-      scrollTrigger: {
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 0.6,
-      },
-    });
+    // Capture wheel events ONLY when the pointer is inside the 3D spotlight grid:
+    // preventDefault() locks the page in place while zooming through the tunnel.
+    // Scrolling beside/outside the grid scrolls the page normally.
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      targetScroll += delta * 2.4;
+
+      activeTween?.kill();
+      activeTween = gsap.to(state, {
+        scroll: targetScroll,
+        duration: 0.45,
+        ease: 'power2.out',
+        onUpdate: renderTunnel,
+      });
+    };
+
+    spotlight.addEventListener('wheel', handleWheel, { passive: false });
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      spotlight.removeEventListener('wheel', handleWheel);
+      activeTween?.kill();
     };
   }, [exitPoint, initialScroll, totalLayerCount, tunnelDepth, tunnelItems.length, visibleDepth]);
 
   if (tunnelItems.length === 0) return null;
 
   return (
-    <section className={styles.section} id="selected-works" ref={sectionRef}>
+    <section className={styles.section} id="selected-works">
       <div className={styles.inner}>
         <header className={styles.header}>
           <span className={styles.eyebrow}>Portfolio</span>
@@ -176,7 +180,7 @@ export default function Portfolio3D({ items, maxItems = 12 }: Portfolio3DProps) 
         {tunnelItems.length > 0 ? (
           <>
             {/* Desktop: 3D zoom tunnel */}
-            <div className={styles.spotlight}>
+            <div className={styles.spotlight} ref={spotlightRef}>
               <div className={styles.tunnel}>
                 {layerMatrix.map((layerItems, layerIndex) => (
                   <div
